@@ -208,7 +208,7 @@ internal class TemplateParser : DependencyCheckerBase, ITemplateParser
     /// </summary>
     private void CheckForEmptySegment()
     {
-        if (!(string.IsNullOrEmpty(LastSegmentName) || LastSegmentName is UnknownSegmentName || IsValidSegmentHeader))
+        if (IsValidSegmentHeader && !(string.IsNullOrEmpty(LastSegmentName) || LastSegmentName is UnknownSegmentName))
         {
             if (SegmentManager.IsEmptySegment(LastSegmentName))
             {
@@ -255,8 +255,7 @@ internal class TemplateParser : DependencyCheckerBase, ITemplateParser
             Logger.Log(LogSeverity.Error, message);
             isValid = false;
         }
-
-        if (templateLine.Length < MinTemplateLineLength || templateLine[ControlCodeLength] is not ' ')
+        else if (templateLine.Length < MinTemplateLineLength || templateLine[ControlCodeLength] is not ' ')
         {
             string message = GetMessage(MsgFourthCharacterMustBeBlank,
                                         templateLine,

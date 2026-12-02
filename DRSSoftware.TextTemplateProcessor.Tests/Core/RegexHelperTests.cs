@@ -805,12 +805,6 @@ public class RegexHelperTests
     [InlineData(OneTimeIndentString + AbsoluteIndexString + " 5")]
     [InlineData(OneTimeIndentString + RelativeLeftIndentString + " 6")]
     [InlineData(OneTimeIndentString + RelativeRightIndentString + " 7")]
-    [InlineData(NormalIndentString + AbsoluteIndexString + "81")]
-    [InlineData(NormalIndentString + RelativeLeftIndentString + "92")]
-    [InlineData(NormalIndentString + RelativeRightIndentString + "03")]
-    [InlineData(OneTimeIndentString + AbsoluteIndexString + "14")]
-    [InlineData(OneTimeIndentString + RelativeLeftIndentString + "25")]
-    [InlineData(OneTimeIndentString + RelativeRightIndentString + "36")]
     [InlineData(Space + AbsoluteIndexString + "4 ")]
     [InlineData(Space + RelativeLeftIndentString + "5 ")]
     [InlineData(Space + RelativeRightIndentString + "6 ")]
@@ -850,6 +844,12 @@ public class RegexHelperTests
     [InlineData(OneTimeIndentString + AbsoluteIndexString + "6 ")]
     [InlineData(OneTimeIndentString + RelativeLeftIndentString + "5 ")]
     [InlineData(OneTimeIndentString + RelativeRightIndentString + "4 ")]
+    [InlineData(NormalIndentString + AbsoluteIndexString + "81")]
+    [InlineData(NormalIndentString + RelativeLeftIndentString + "92")]
+    [InlineData(NormalIndentString + RelativeRightIndentString + "03")]
+    [InlineData(OneTimeIndentString + AbsoluteIndexString + "14")]
+    [InlineData(OneTimeIndentString + RelativeLeftIndentString + "25")]
+    [InlineData(OneTimeIndentString + RelativeRightIndentString + "36")]
     public void MatchOnValidControlCode_ShouldReturnTrueIfTextBeginsWithValidControlCode(string prefix)
     {
         // Arrange

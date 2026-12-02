@@ -528,7 +528,7 @@ internal static partial class RegexHelper
     /// A <see cref="Regex"/> object used for matching text template lines that begin with any valid
     /// indicator string.
     /// </returns>
-    [GeneratedRegex($"^({ValidIndentCode}|{NoControlCode}|{CommentCode}|{SegmentHeaderCode}|{FileHeaderCode}) ", RegexOptions.Compiled)]
+    [GeneratedRegex($"^({ValidIndentCode}|{NoControlCode}|{CommentCode}|{SegmentHeaderCode}|{FileHeaderCode})", RegexOptions.Compiled)]
     private static partial Regex ValidControlCodeRegex();
 
     /// <summary>
