@@ -27,6 +27,23 @@ internal class FileHeaderParser : DependencyCheckerBase, IFileHeaderParser
         IndentProcessor = NullDependencyCheck(indentProcessor, nameof(indentProcessor));
         Logger = NullDependencyCheck(logger, nameof(logger));
         OptionParser = NullDependencyCheck(optionParser, nameof(optionParser));
+        DelimiterEscapeCharacter = DefaultDelimiterEscapeCharacter;
+        TabSize = DefaultTabSize;
+        TokenEndDelimiter = DefaultTokenEndDelimiter;
+        TokenStartDelimiter = DefaultTokenStartDelimiter;
+    }
+
+    /// <summary>
+    /// Gets or sets the delimiter escape character that was specified on the template file header.
+    /// </summary>
+    /// <remarks>
+    /// The default delimiter escape character will be returned if no escape character was specified
+    /// on the file header.
+    /// </remarks>
+    private char DelimiterEscapeCharacter
+    {
+        get;
+        set;
     }
 
     /// <summary>
@@ -66,13 +83,51 @@ internal class FileHeaderParser : DependencyCheckerBase, IFileHeaderParser
     }
 
     /// <summary>
+    /// Gets or sets the tab size that was specified on the template file header.
+    /// </summary>
+    /// <remarks>
+    /// The default tab size will be returned if no tab size was specified on the file header.
+    /// </remarks>
+    private int TabSize
+    {
+        get;
+        set;
+    }
+
+    /// <summary>
+    /// Gets or sets the token end delimiter value that was specified on the template file header.
+    /// </summary>
+    /// <remarks>
+    /// The default token end delimiter will be returned if no end delimiter was specified on the
+    /// file header.
+    /// </remarks>
+    private string TokenEndDelimiter
+    {
+        get;
+        set;
+    }
+
+    /// <summary>
+    /// Gets or sets the token start delimiter value that was specified on the template file header.
+    /// </summary>
+    /// <remarks>
+    /// The default token start delimiter will be returned if no start delimiter was specified on
+    /// the file header.
+    /// </remarks>
+    private string TokenStartDelimiter
+    {
+        get;
+        set;
+    }
+
+    /// <summary>
     /// Initializes the state of the <see cref="IDelimiterService"/> and <see
     /// cref="IIndentProcessor"/> objects used by this <see cref="FileHeaderParser"/> object.
     /// </summary>
     public void Initialize()
     {
-        DelimiterService.Initialize();
-        IndentProcessor.Initialize();
+        DelimiterService.Initialize(TokenStartDelimiter, TokenEndDelimiter, DelimiterEscapeCharacter);
+        IndentProcessor.Initialize(TabSize);
     }
 
     /// <summary>
@@ -114,10 +169,9 @@ internal class FileHeaderParser : DependencyCheckerBase, IFileHeaderParser
         bool startDelimiterOptionFound = false;
         bool endDelimiterOptionFound = false;
         bool delimiterEscapeOptionFound = false;
-        string startDelimiterValue = DelimiterService.StartDelimiter;
-        string endDelimiterValue = DelimiterService.EndDelimiter;
-        string delimiterEscapeValue = DelimiterService.DelimiterEscapeCharacter.ToString();
-        ;
+        string startDelimiterValue = TokenStartDelimiter;
+        string endDelimiterValue = TokenEndDelimiter;
+        string delimiterEscapeValue = DelimiterEscapeCharacter.ToString();
 
         foreach (string arg in args)
         {
@@ -184,12 +238,14 @@ internal class FileHeaderParser : DependencyCheckerBase, IFileHeaderParser
     {
         if (IndentProcessor.IsValidTabSizeValue(optionValue, out int tabValue))
         {
-            IndentProcessor.SetTabSize(tabValue);
+            TabSize = tabValue;
+            IndentProcessor.SetTabSize(TabSize);
         }
         else
         {
             string message = GetMessage(MsgInvalidFileHeaderTabSizeOption,
-                                        optionValue);
+                                        optionValue,
+                                        DefaultTabSize);
             Logger.Log(LogSeverity.Error, message);
         }
     }
@@ -209,19 +265,18 @@ internal class FileHeaderParser : DependencyCheckerBase, IFileHeaderParser
     /// </param>
     private void SetTokenDelimiterValues(string startDelimiterValue, string endDelimiterValue, string delimiterEscapeValue)
     {
-        bool isValid = false;
-
         if (delimiterEscapeValue.Length > 1)
         {
             string msg = GetMessage(MsgDelimiterEscapeMustBeSingleCharacter);
             Logger.Log(LogSeverity.Error, msg);
         }
-        else
+        else if (DelimiterService.SetTokenDelimiters(startDelimiterValue, endDelimiterValue, delimiterEscapeValue[0]))
         {
-            isValid = DelimiterService.SetTokenDelimiters(startDelimiterValue, endDelimiterValue, delimiterEscapeValue[0]);
+            DelimiterEscapeCharacter = delimiterEscapeValue[0];
+            TokenEndDelimiter = endDelimiterValue;
+            TokenStartDelimiter = startDelimiterValue;
         }
-
-        if (!isValid)
+        else
         {
             string message = GetMessage(MsgInvalidTokenDelimitersSpecifiedOnFileHeader);
             Logger.Log(LogSeverity.Error, message);

@@ -34,7 +34,7 @@ internal class IndentProcessor : DependencyCheckerBase, IIndentProcessor
     {
         Locater = NullDependencyCheck(locater, nameof(locater));
         Logger = NullDependencyCheck(logger, nameof(logger));
-        Initialize();
+        Initialize(DefaultTabSize);
     }
 
     /// <summary>
@@ -157,10 +157,15 @@ internal class IndentProcessor : DependencyCheckerBase, IIndentProcessor
     /// <summary>
     /// Initializes the state of this <see cref="IndentProcessor"/> object.
     /// </summary>
-    public void Initialize()
+    /// <param name="tabSize">
+    /// The initial value to be assigned to the tab size.
+    /// </param>
+    public void Initialize(int tabSize)
     {
         CurrentIndent = 0;
-        TabSize = DefaultTabSize;
+        TabSize = tabSize;
+        _currentIndentStack.Clear();
+        _tabSizeStack.Clear();
     }
 
     /// <summary>
@@ -253,18 +258,6 @@ internal class IndentProcessor : DependencyCheckerBase, IIndentProcessor
 
         tabSize = DefaultTabSize;
         return false;
-    }
-
-    /// <summary>
-    /// Resets the current indent value to zero and sets the tab size to the default value. Also,
-    /// clears any saved indent and tab size values that haven't yet been restored.
-    /// </summary>
-    public void Reset()
-    {
-        CurrentIndent = 0;
-        TabSize = DefaultTabSize;
-        _currentIndentStack.Clear();
-        _tabSizeStack.Clear();
     }
 
     /// <summary>

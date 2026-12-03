@@ -788,26 +788,15 @@ public class IndentProcessorTests : MoqUnitTestBase
     }
 
     [Fact]
-    public void Initialize_ShouldSetCurrentIndentToZeroAndSetTabSizeToDefault()
+    public void Initialize_ShouldSetCurrentIndentToZeroAndSetTabSizeToTheSpecifiedValue()
     {
         // Arrange
         int tabSize = DefaultTabSize + 2;
-        string message = GetMessage(MsgNewTabSizeValueSet, DefaultTabSize.ToString(), tabSize);
-        GetMock<ILogger>()
-            .Setup(x => x.PushOperationType(OperationType.Setup))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.Log(LogSeverity.Information, message))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.PopOperationType())
-            .Verifiable(Times.Once);
         IndentProcessor indentProcessor = GetIndentProcessor();
-        indentProcessor.SetTabSize(tabSize);
         SetCurrentIndent(indentProcessor, 42);
 
         // Act
-        indentProcessor.Initialize();
+        indentProcessor.Initialize(tabSize);
 
         // Assert
         indentProcessor.CurrentIndent
@@ -815,7 +804,7 @@ public class IndentProcessorTests : MoqUnitTestBase
             .Be(0);
         indentProcessor.TabSize
             .Should()
-            .Be(DefaultTabSize);
+            .Be(tabSize);
         VerifyMocks();
     }
 
@@ -990,39 +979,6 @@ public class IndentProcessorTests : MoqUnitTestBase
         actual
             .Should()
             .Be(expected);
-    }
-
-    [Fact]
-    public void Reset_ShouldResetCurrentIndentAndTabSize()
-    {
-        // Arrange
-        int expected = DefaultTabSize;
-        int newTabSize = DefaultTabSize + 2;
-        string message = GetMessage(MsgNewTabSizeValueSet, expected, newTabSize);
-        GetMock<ILogger>()
-            .Setup(x => x.PushOperationType(OperationType.Setup))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.Log(LogSeverity.Information, message))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.PopOperationType())
-            .Verifiable(Times.Once);
-        IndentProcessor indentProcessor = GetIndentProcessor();
-        SetCurrentIndent(indentProcessor, 4);
-        indentProcessor.SetTabSize(newTabSize);
-
-        // Act
-        indentProcessor.Reset();
-
-        // Assert
-        indentProcessor.CurrentIndent
-            .Should()
-            .Be(0);
-        indentProcessor.TabSize
-            .Should()
-            .Be(expected);
-        VerifyMocks();
     }
 
     [Fact]

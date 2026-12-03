@@ -340,7 +340,7 @@ internal class TokenParser : DependencyCheckerBase, ITokenParser
     /// <param name="shouldValidateTokenDelimiters">
     /// A value indicating whether token delimiters on the current template text line should be validated.
     /// </param>
-    public void InitializeParser(string templateText, bool shouldValidateTokenDelimiters = false)
+    public void Initialize(string templateText, bool shouldValidateTokenDelimiters = false)
     {
         TemplateText = templateText;
         _ = ModifiedText.Clear();

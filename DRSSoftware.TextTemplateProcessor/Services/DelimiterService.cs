@@ -18,7 +18,7 @@ internal class DelimiterService : DependencyCheckerBase, IDelimiterService
     internal DelimiterService(ILogger logger)
     {
         Logger = NullDependencyCheck(logger, nameof(logger));
-        Initialize();
+        Initialize(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, DefaultDelimiterEscapeCharacter);
     }
 
     /// <summary>
@@ -63,19 +63,27 @@ internal class DelimiterService : DependencyCheckerBase, IDelimiterService
 
     /// <summary>
     /// Initializes the <see cref="DelimiterService"/> object by setting the token start and end
-    /// delimiters and the delimiter escape character to their default values.
+    /// delimiters and the delimiter escape character to the specified values.
     /// </summary>
-    [MemberNotNull(nameof(EndDelimiter), nameof(StartDelimiter))]
-    public void Initialize() => SetTokenDelimitersToDefaultValues();
-
-    /// <summary>
-    /// Resets the token delimiters and delimiter escape character to their default values.
-    /// </summary>
-    public void ResetTokenDelimiters()
+    /// <remarks>
+    /// This method assumes that the specified delimiter values have been validated earlier by
+    /// calling the <see cref="SetTokenDelimiters(string, string, char)"/> method.
+    /// </remarks>
+    /// <param name="startDelimiter">
+    /// The value to be assigned to the token start delimiter.
+    /// </param>
+    /// <param name="endDelimiter">
+    /// The value to be assigned to the token end delimiter.
+    /// </param>
+    /// <param name="escapeCharacter">
+    /// The value to be assigned to the delimiter escape character.
+    /// </param>
+    [MemberNotNull(nameof(StartDelimiter), nameof(EndDelimiter))]
+    public void Initialize(string startDelimiter, string endDelimiter, char escapeCharacter)
     {
-        SetTokenDelimitersToDefaultValues();
-        string message = GetMessage(MsgTokenDelimitersHaveBeenReset);
-        Logger.Log(LogSeverity.Information, OperationType.Reset, message);
+        StartDelimiter = startDelimiter;
+        EndDelimiter = endDelimiter;
+        DelimiterEscapeCharacter = escapeCharacter;
     }
 
     /// <summary>
@@ -118,18 +126,6 @@ internal class DelimiterService : DependencyCheckerBase, IDelimiterService
         Logger.PopOperationType();
 
         return isValid;
-    }
-
-    /// <summary>
-    /// Set the token start delimiter, token end delimiter, and delimiter escape character to their
-    /// default values.
-    /// </summary>
-    [MemberNotNull(nameof(EndDelimiter), nameof(StartDelimiter))]
-    private void SetTokenDelimitersToDefaultValues()
-    {
-        DelimiterEscapeCharacter = DefaultDelimiterEscapeCharacter[0];
-        EndDelimiter = DefaultTokenEndDelimiter;
-        StartDelimiter = DefaultTokenStartDelimiter;
     }
 
     /// <summary>

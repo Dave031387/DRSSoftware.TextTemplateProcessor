@@ -10,10 +10,15 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         IDelimiterService delimiterService = null!;
-        string expected = GetNullDependencyMessage(nameof(FileHeaderParser), nameof(IDelimiterService), nameof(delimiterService));
+        string expected = GetNullDependencyMessage(nameof(FileHeaderParser),
+                                                   nameof(IDelimiterService),
+                                                   nameof(delimiterService));
 
         // Act
-        void action() => _ = new FileHeaderParser(delimiterService, GetMock<IIndentProcessor>().Object, GetMock<ILogger>().Object, GetMock<IOptionParser>().Object);
+        void action() => _ = new FileHeaderParser(delimiterService,
+                                                  GetMock<IIndentProcessor>().Object,
+                                                  GetMock<ILogger>().Object,
+                                                  GetMock<IOptionParser>().Object);
 
         // Assert
         AssertException<ArgumentNullException>(action, expected);
@@ -24,10 +29,15 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         IIndentProcessor indentProcessor = null!;
-        string expected = GetNullDependencyMessage(nameof(FileHeaderParser), nameof(IIndentProcessor), nameof(indentProcessor));
+        string expected = GetNullDependencyMessage(nameof(FileHeaderParser),
+                                                   nameof(IIndentProcessor),
+                                                   nameof(indentProcessor));
 
         // Act
-        void action() => _ = new FileHeaderParser(GetMock<IDelimiterService>().Object, indentProcessor, GetMock<ILogger>().Object, GetMock<IOptionParser>().Object);
+        void action() => _ = new FileHeaderParser(GetMock<IDelimiterService>().Object,
+                                                  indentProcessor,
+                                                  GetMock<ILogger>().Object,
+                                                  GetMock<IOptionParser>().Object);
 
         // Assert
         AssertException<ArgumentNullException>(action, expected);
@@ -38,10 +48,15 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         ILogger logger = null!;
-        string expected = GetNullDependencyMessage(nameof(FileHeaderParser), nameof(ILogger), nameof(logger));
+        string expected = GetNullDependencyMessage(nameof(FileHeaderParser),
+                                                   nameof(ILogger),
+                                                   nameof(logger));
 
         // Act
-        void action() => _ = new FileHeaderParser(GetMock<IDelimiterService>().Object, GetMock<IIndentProcessor>().Object, logger, GetMock<IOptionParser>().Object);
+        void action() => _ = new FileHeaderParser(GetMock<IDelimiterService>().Object,
+                                                  GetMock<IIndentProcessor>().Object,
+                                                  logger,
+                                                  GetMock<IOptionParser>().Object);
 
         // Assert
         AssertException<ArgumentNullException>(action, expected);
@@ -52,10 +67,15 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         IOptionParser optionParser = null!;
-        string expected = GetNullDependencyMessage(nameof(FileHeaderParser), nameof(IOptionParser), nameof(optionParser));
+        string expected = GetNullDependencyMessage(nameof(FileHeaderParser),
+                                                   nameof(IOptionParser),
+                                                   nameof(optionParser));
 
         // Act
-        void action() => _ = new FileHeaderParser(GetMock<IDelimiterService>().Object, GetMock<IIndentProcessor>().Object, GetMock<ILogger>().Object, optionParser);
+        void action() => _ = new FileHeaderParser(GetMock<IDelimiterService>().Object,
+                                                  GetMock<IIndentProcessor>().Object,
+                                                  GetMock<ILogger>().Object,
+                                                  optionParser);
 
         // Assert
         AssertException<ArgumentNullException>(action, expected);
@@ -77,13 +97,39 @@ public class FileHeaderParserTests : MoqUnitTestBase
     public void Initialize_ShouldInitializeDelimiterServiceAndIndentProcessor()
     {
         // Arrange
+        int tabSize = DefaultTabSize - 1;
+        string tabSizeString = tabSize.ToString();
+        string startDelimiter = "{{";
+        string endDelimiter = "}}";
+        char escapeCharacter = '!';
+        string escapeCharacterString = escapeCharacter.ToString();
+        string fileHeader = SetupOptionParserGet((TabSizeOption, tabSizeString),
+                                                 (StartDelimiterOption, startDelimiter),
+                                                 (EndDelimiterOption, endDelimiter),
+                                                 (DelimiterEscapeOption, escapeCharacterString));
+        SetupOptionParserParse(TabSizeOption, tabSizeString, true);
+        SetupOptionParserParse(StartDelimiterOption, startDelimiter, true);
+        SetupOptionParserParse(EndDelimiterOption, endDelimiter, true);
+        SetupOptionParserParse(DelimiterEscapeOption, escapeCharacterString, true);
         GetMock<IDelimiterService>()
-            .Setup(x => x.Initialize())
+            .Setup(x => x.Initialize(startDelimiter, endDelimiter, escapeCharacter))
+            .Verifiable(Times.Once);
+        GetMock<IDelimiterService>()
+            .Setup(x => x.SetTokenDelimiters(startDelimiter, endDelimiter, escapeCharacter))
+            .Returns(true)
             .Verifiable(Times.Once);
         GetMock<IIndentProcessor>()
-            .Setup(x => x.Initialize())
+            .Setup(x => x.Initialize(tabSize))
+            .Verifiable(Times.Once);
+        GetMock<IIndentProcessor>()
+            .Setup(x => x.IsValidTabSizeValue(tabSizeString, out tabSize))
+            .Returns(true)
+            .Verifiable(Times.Once);
+        GetMock<IIndentProcessor>()
+            .Setup(x => x.SetTabSize(tabSize))
             .Verifiable(Times.Once);
         FileHeaderParser parser = GetFileHeaderParser();
+        parser.Parse(fileHeader);
 
         // Act
         parser.Initialize();
@@ -99,14 +145,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string invalidValue = "xx";
         string fileHeaderText = SetupOptionParserGet((DelimiterEscapeOption, invalidValue));
         string message1 = GetMessage(MsgDelimiterEscapeMustBeSingleCharacter);
-        string message2 = GetMessage(MsgInvalidTokenDelimitersSpecifiedOnFileHeader);
-        SetupDelimiterService();
         SetupOptionParserParse(DelimiterEscapeOption, invalidValue, true);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message1))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
         FileHeaderParser parser = GetFileHeaderParser();
 
@@ -125,7 +166,6 @@ public class FileHeaderParserTests : MoqUnitTestBase
         char delimiterEscape = invalidValue[0];
         string fileHeaderText = SetupOptionParserGet((DelimiterEscapeOption, invalidValue));
         string message = GetMessage(MsgInvalidTokenDelimitersSpecifiedOnFileHeader);
-        SetupDelimiterService();
         SetupOptionParserParse(DelimiterEscapeOption, invalidValue, true);
         GetMock<IDelimiterService>()
             .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, delimiterEscape))
@@ -150,10 +190,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string invalidValue = "x";
         string fileHeaderText = SetupOptionParserGet((EndDelimiterOption, invalidValue));
         string message = GetMessage(MsgInvalidTokenDelimitersSpecifiedOnFileHeader);
-        SetupDelimiterService();
         SetupOptionParserParse(EndDelimiterOption, invalidValue, true);
         GetMock<IDelimiterService>()
-            .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, invalidValue, DefaultDelimiterEscapeCharacter[0]))
+            .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, invalidValue, DefaultDelimiterEscapeCharacter))
             .Returns(false)
             .Verifiable(Times.Once);
         GetMock<ILogger>()
@@ -175,7 +214,6 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string optionName = "Invalid";
         string optionValue = "value";
         string fileHeaderText = SetupOptionParserGet((optionName, optionValue));
-        SetupDelimiterService();
         SetupOptionParserParse(optionName, optionValue);
         FileHeaderParser parser = GetFileHeaderParser();
 
@@ -193,10 +231,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string invalidValue = "x";
         string fileHeaderText = SetupOptionParserGet((StartDelimiterOption, invalidValue));
         string message = GetMessage(MsgInvalidTokenDelimitersSpecifiedOnFileHeader);
-        SetupDelimiterService();
         SetupOptionParserParse(StartDelimiterOption, invalidValue, true);
         GetMock<IDelimiterService>()
-            .Setup(x => x.SetTokenDelimiters(invalidValue, DefaultTokenEndDelimiter, DefaultDelimiterEscapeCharacter[0]))
+            .Setup(x => x.SetTokenDelimiters(invalidValue, DefaultTokenEndDelimiter, DefaultDelimiterEscapeCharacter))
             .Returns(false)
             .Verifiable(Times.Once);
         GetMock<ILogger>()
@@ -218,8 +255,7 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string invalidValue = "invalid";
         int intValue = It.IsAny<int>();
         string fileHeaderText = SetupOptionParserGet((TabSizeOption, invalidValue));
-        string message = GetMessage(MsgInvalidFileHeaderTabSizeOption, invalidValue);
-        SetupDelimiterService();
+        string message = GetMessage(MsgInvalidFileHeaderTabSizeOption, invalidValue, DefaultTabSize);
         SetupOptionParserParse(TabSizeOption, invalidValue, true);
         GetMock<IIndentProcessor>()
             .Setup(x => x.IsValidTabSizeValue(invalidValue, out intValue))
@@ -246,7 +282,6 @@ public class FileHeaderParserTests : MoqUnitTestBase
         char delimiterEscape = value1[0];
         string fileHeaderText = SetupOptionParserGet((DelimiterEscapeOption, value1), (DelimiterEscapeOption, value2));
         string message = GetMessage(MsgFoundDuplicateFileHeaderOption, DelimiterEscapeOption);
-        SetupDelimiterService();
         SetupOptionParserParse(DelimiterEscapeOption, value1, true);
         GetMock<IDelimiterService>()
             .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, delimiterEscape))
@@ -273,10 +308,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string value2 = ")]";
         string fileHeaderText = SetupOptionParserGet((EndDelimiterOption, value1), (EndDelimiterOption, value2));
         string message = GetMessage(MsgFoundDuplicateFileHeaderOption, EndDelimiterOption);
-        SetupDelimiterService();
         SetupOptionParserParse(EndDelimiterOption, value1, true);
         GetMock<IDelimiterService>()
-            .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, value1, DefaultDelimiterEscapeCharacter[0]))
+            .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, value1, DefaultDelimiterEscapeCharacter))
             .Returns(true)
             .Verifiable(Times.Once);
         SetupOptionParserParse(EndDelimiterOption, value2, true);
@@ -300,10 +334,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string value2 = "[(";
         string fileHeaderText = SetupOptionParserGet((StartDelimiterOption, value1), (StartDelimiterOption, value2));
         string message = GetMessage(MsgFoundDuplicateFileHeaderOption, StartDelimiterOption);
-        SetupDelimiterService();
         SetupOptionParserParse(StartDelimiterOption, value1, true);
         GetMock<IDelimiterService>()
-            .Setup(x => x.SetTokenDelimiters(value1, DefaultTokenEndDelimiter, DefaultDelimiterEscapeCharacter[0]))
+            .Setup(x => x.SetTokenDelimiters(value1, DefaultTokenEndDelimiter, DefaultDelimiterEscapeCharacter))
             .Returns(true)
             .Verifiable(Times.Once);
         SetupOptionParserParse(StartDelimiterOption, value2, true);
@@ -329,7 +362,6 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string stringValue2 = intValue2.ToString();
         string fileHeaderText = SetupOptionParserGet((TabSizeOption, stringValue1), (TabSizeOption, stringValue2));
         string message = GetMessage(MsgFoundDuplicateFileHeaderOption, TabSizeOption);
-        SetupDelimiterService();
         SetupOptionParserParse(TabSizeOption, stringValue1, true);
         GetMock<IIndentProcessor>()
             .Setup(x => x.IsValidTabSizeValue(stringValue1, out intValue1))
@@ -376,7 +408,6 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string optionValue = "!";
         char delimiterEscape = optionValue[0];
         string fileHeaderText = SetupOptionParserGet((DelimiterEscapeOption, optionValue));
-        SetupDelimiterService();
         SetupOptionParserParse(DelimiterEscapeOption, optionValue, true);
         GetMock<IDelimiterService>()
             .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, delimiterEscape))
@@ -397,10 +428,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         string endDelimiter = "=]";
         string fileHeaderText = SetupOptionParserGet((EndDelimiterOption, endDelimiter));
-        SetupDelimiterService();
         SetupOptionParserParse(EndDelimiterOption, endDelimiter, true);
         GetMock<IDelimiterService>()
-            .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, endDelimiter, DefaultDelimiterEscapeCharacter[0]))
+            .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, endDelimiter, DefaultDelimiterEscapeCharacter))
             .Returns(true)
             .Verifiable(Times.Once);
         FileHeaderParser parser = GetFileHeaderParser();
@@ -418,10 +448,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         string startDelimiter = "[=";
         string fileHeaderText = SetupOptionParserGet((StartDelimiterOption, startDelimiter));
-        SetupDelimiterService();
         SetupOptionParserParse(StartDelimiterOption, startDelimiter, true);
         GetMock<IDelimiterService>()
-            .Setup(x => x.SetTokenDelimiters(startDelimiter, DefaultTokenEndDelimiter, DefaultDelimiterEscapeCharacter[0]))
+            .Setup(x => x.SetTokenDelimiters(startDelimiter, DefaultTokenEndDelimiter, DefaultDelimiterEscapeCharacter))
             .Returns(true)
             .Verifiable(Times.Once);
         FileHeaderParser parser = GetFileHeaderParser();
@@ -440,7 +469,6 @@ public class FileHeaderParserTests : MoqUnitTestBase
         int intValue = 2;
         string stringValue = intValue.ToString();
         string fileHeaderText = SetupOptionParserGet((TabSizeOption, stringValue));
-        SetupDelimiterService();
         SetupOptionParserParse(TabSizeOption, stringValue, true);
         GetMock<IIndentProcessor>()
             .Setup(x => x.IsValidTabSizeValue(stringValue, out intValue))
@@ -463,23 +491,6 @@ public class FileHeaderParserTests : MoqUnitTestBase
                GetMock<IIndentProcessor>().Object,
                GetMock<ILogger>().Object,
                GetMock<IOptionParser>().Object);
-
-    private void SetupDelimiterService()
-    {
-        Mock<IDelimiterService> delimiterService = GetMock<IDelimiterService>();
-        delimiterService
-            .SetupGet(x => x.StartDelimiter)
-            .Returns(DefaultTokenStartDelimiter)
-            .Verifiable(Times.Once);
-        delimiterService
-            .SetupGet(x => x.EndDelimiter)
-            .Returns(DefaultTokenEndDelimiter)
-            .Verifiable(Times.Once);
-        delimiterService
-            .SetupGet(x => x.DelimiterEscapeCharacter)
-            .Returns(DefaultDelimiterEscapeCharacter[0])
-            .Verifiable(Times.Once);
-    }
 
     private string SetupOptionParserGet(params (string optionName, string optionValue)[] options)
     {

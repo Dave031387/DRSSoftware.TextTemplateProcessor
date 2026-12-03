@@ -101,7 +101,7 @@ public class TokenProcessorTests : MoqUnitTestBase
         string expected = "Modified text template line.";
         Mock<ITokenParser> tokenParserMock = GetMock<ITokenParser>();
         tokenParserMock
-            .Setup(x => x.InitializeParser(original, true))
+            .Setup(x => x.Initialize(original, true))
             .Verifiable(Times.Once);
         tokenParserMock
             .SetupSequence(x => x.EndOfText)
@@ -145,7 +145,7 @@ public class TokenProcessorTests : MoqUnitTestBase
         string expected = "Text template line with no tokens";
         Mock<ITokenParser> tokenParserMock = GetMock<ITokenParser>();
         tokenParserMock
-            .Setup(x => x.InitializeParser(expected, true))
+            .Setup(x => x.Initialize(expected, true))
             .Verifiable(Times.Once);
         tokenParserMock
             .SetupSequence(x => x.EndOfText)
@@ -195,7 +195,7 @@ public class TokenProcessorTests : MoqUnitTestBase
         };
         Mock<ITokenParser> tokenParserMock = GetMock<ITokenParser>();
         tokenParserMock
-            .Setup(x => x.InitializeParser(expectedText, true))
+            .Setup(x => x.Initialize(expectedText, true))
             .Verifiable(Times.Once);
         tokenParserMock
             .SetupSequence(x => x.EndOfText)
@@ -456,7 +456,7 @@ public class TokenProcessorTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         Mock<ITokenParser> tokenParserMock = GetMock<ITokenParser>();
         tokenParserMock
-            .Setup(x => x.InitializeParser(original, false))
+            .Setup(x => x.Initialize(original, false))
             .Verifiable(Times.Once);
         tokenParserMock
             .SetupSequence(x => x.EndOfText)
@@ -490,7 +490,7 @@ public class TokenProcessorTests : MoqUnitTestBase
         Mock<ITokenParser> tokenParserMock = GetMock<ITokenParser>();
         SetupDelimiterServiceMock();
         tokenParserMock
-            .Setup(x => x.InitializeParser(expected, false))
+            .Setup(x => x.Initialize(expected, false))
             .Verifiable(Times.Once);
         tokenParserMock
             .SetupSequence(x => x.EndOfText)
@@ -536,7 +536,7 @@ public class TokenProcessorTests : MoqUnitTestBase
             .Verifiable(Times.Once);
         Mock<ITokenParser> tokenParserMock = GetMock<ITokenParser>();
         tokenParserMock
-            .Setup(x => x.InitializeParser(expected, false))
+            .Setup(x => x.Initialize(expected, false))
             .Verifiable(Times.Once);
         tokenParserMock
             .SetupSequence(x => x.EndOfText)
@@ -583,7 +583,7 @@ public class TokenProcessorTests : MoqUnitTestBase
             .Verifiable(Times.Once);
         Mock<ITokenParser> tokenParserMock = GetMock<ITokenParser>();
         tokenParserMock
-            .Setup(x => x.InitializeParser(original, false))
+            .Setup(x => x.Initialize(original, false))
             .Verifiable(Times.Once);
         tokenParserMock
             .SetupSequence(x => x.EndOfText)
@@ -631,7 +631,7 @@ public class TokenProcessorTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         Mock<ITokenParser> tokenParserMock = GetMock<ITokenParser>();
         tokenParserMock
-            .Setup(x => x.InitializeParser(original, false))
+            .Setup(x => x.Initialize(original, false))
             .Verifiable(Times.Once);
         tokenParserMock
             .SetupSequence(x => x.EndOfText)
@@ -662,45 +662,6 @@ public class TokenProcessorTests : MoqUnitTestBase
         VerifyMocks();
     }
 
-    [Fact]
-    public void ResetTokenDelimiters_ShouldCallDelimiterServiceMethod()
-    {
-        // Arrange
-        GetMock<IDelimiterService>()
-            .Setup(x => x.ResetTokenDelimiters())
-            .Verifiable(Times.Once);
-        TokenProcessor tokenProcessor = GetTokenProcessor();
-
-        // Act
-        tokenProcessor.ResetTokenDelimiters();
-
-        // Assert
-        VerifyMocks();
-    }
-
-    [Fact]
-    public void SetTokenDelimiters_ShouldCallDelimiterServiceMethod()
-    {
-        // Arrange
-        string startDelimiter = "{{";
-        string endDelimiter = "}}";
-        char escapeCharacter = '!';
-        GetMock<IDelimiterService>()
-            .Setup(x => x.SetTokenDelimiters(startDelimiter, endDelimiter, escapeCharacter))
-            .Returns(true)
-            .Verifiable(Times.Once);
-        TokenProcessor tokenProcessor = GetTokenProcessor();
-
-        // Act
-        bool actual = tokenProcessor.SetTokenDelimiters(startDelimiter, endDelimiter, escapeCharacter);
-
-        // Assert
-        actual
-            .Should()
-            .BeTrue();
-        VerifyMocks();
-    }
-
     private TokenProcessor GetTokenProcessor()
         => new(GetMock<ILocater>().Object,
                GetMock<ILogger>().Object,
@@ -720,7 +681,7 @@ public class TokenProcessorTests : MoqUnitTestBase
             .Verifiable(Times.AtLeastOnce);
         delimiterServiceMock
             .SetupGet(x => x.DelimiterEscapeCharacter)
-            .Returns(DefaultDelimiterEscapeCharacter[0])
+            .Returns(DefaultDelimiterEscapeCharacter)
             .Verifiable(Times.AtLeastOnce);
     }
 }

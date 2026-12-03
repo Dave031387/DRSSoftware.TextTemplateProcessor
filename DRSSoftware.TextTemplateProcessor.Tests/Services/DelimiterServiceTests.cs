@@ -35,82 +35,31 @@ public class DelimiterServiceTests : MoqUnitTestBase
             .Be(DefaultTokenStartDelimiter);
         actual.DelimiterEscapeCharacter
             .Should()
-            .Be(DefaultDelimiterEscapeCharacter[0]);
+            .Be(DefaultDelimiterEscapeCharacter);
     }
 
     [Fact]
-    public void Initialize_ShouldSetDelimiterValuesToTheirDefaultValues()
+    public void Initialize_ShouldSetDelimiterValuesToTheSpecifiedValues()
     {
         // Arrange
-        string altStartDelimiter = "{{";
-        string altEndDelimiter = "}}";
-        char altEscapeCharacter = '!';
-        string message = GetMessage(MsgNewTokenDelimiterValuesSet, altStartDelimiter, altEndDelimiter, altEscapeCharacter);
-        GetMock<ILogger>()
-            .Setup(x => x.PushOperationType(OperationType.Setup))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.Log(LogSeverity.Information, message))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.PopOperationType())
-            .Verifiable(Times.Once);
+        string startDelimiter = "{{";
+        string endDelimiter = "}}";
+        char escapeCharacter = '!';
         DelimiterService delimiterService = GetDelimiterService();
-        delimiterService.SetTokenDelimiters(altStartDelimiter, altEndDelimiter, altEscapeCharacter);
 
         // Act
-        delimiterService.Initialize();
+        delimiterService.Initialize(startDelimiter, endDelimiter, escapeCharacter);
 
         // Assert
         delimiterService.StartDelimiter
             .Should()
-            .Be(DefaultTokenStartDelimiter);
+            .Be(startDelimiter);
         delimiterService.EndDelimiter
             .Should()
-            .Be(DefaultTokenEndDelimiter);
+            .Be(endDelimiter);
         delimiterService.DelimiterEscapeCharacter
             .Should()
-            .Be(DefaultDelimiterEscapeCharacter[0]);
-        VerifyMocks();
-    }
-
-    [Fact]
-    public void ResetTokenDelimiters_ShouldSetDelimiterValuesBackToTheirDefaultValues()
-    {
-        // Arrange
-        string altStartDelimiter = "{{";
-        string altEndDelimiter = "}}";
-        char altEscapeCharacter = '!';
-        string message1 = GetMessage(MsgNewTokenDelimiterValuesSet, altStartDelimiter, altEndDelimiter, altEscapeCharacter);
-        string message2 = GetMessage(MsgTokenDelimitersHaveBeenReset);
-        GetMock<ILogger>()
-            .Setup(x => x.PushOperationType(OperationType.Setup))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.Log(LogSeverity.Information, message1))
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.PopOperationType())
-            .Verifiable(Times.Once);
-        GetMock<ILogger>()
-            .Setup(x => x.Log(LogSeverity.Information, OperationType.Reset, message2))
-            .Verifiable(Times.Once);
-        DelimiterService delimiterService = GetDelimiterService();
-        delimiterService.SetTokenDelimiters(altStartDelimiter, altEndDelimiter, altEscapeCharacter);
-
-        // Act
-        delimiterService.ResetTokenDelimiters();
-
-        // Assert
-        delimiterService.StartDelimiter
-            .Should()
-            .Be(DefaultTokenStartDelimiter);
-        delimiterService.EndDelimiter
-            .Should()
-            .Be(DefaultTokenEndDelimiter);
-        delimiterService.DelimiterEscapeCharacter
-            .Should()
-            .Be(DefaultDelimiterEscapeCharacter[0]);
+            .Be(escapeCharacter);
         VerifyMocks();
     }
 
@@ -263,7 +212,7 @@ public class DelimiterServiceTests : MoqUnitTestBase
                 .Be(DefaultTokenEndDelimiter);
             delimiterService.DelimiterEscapeCharacter
                 .Should()
-                .Be(DefaultDelimiterEscapeCharacter[0]);
+                .Be(DefaultDelimiterEscapeCharacter);
         }
         else
         {

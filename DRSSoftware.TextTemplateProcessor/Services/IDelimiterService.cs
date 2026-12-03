@@ -32,14 +32,22 @@ internal interface IDelimiterService
 
     /// <summary>
     /// Initializes the <see cref="DelimiterService"/> object by setting the token start and end
-    /// delimiters and the delimiter escape character to their default values.
+    /// delimiters and the delimiter escape character to the specified values.
     /// </summary>
-    void Initialize();
-
-    /// <summary>
-    /// Resets the token delimiters and delimiter escape character to their default values.
-    /// </summary>
-    void ResetTokenDelimiters();
+    /// <remarks>
+    /// This method assumes that the specified delimiter values have been validated earlier by
+    /// calling the <see cref="SetTokenDelimiters(string, string, char)"/> method.
+    /// </remarks>
+    /// <param name="startDelimiter">
+    /// The value to be assigned to the token start delimiter.
+    /// </param>
+    /// <param name="endDelimiter">
+    /// The value to be assigned to the token end delimiter.
+    /// </param>
+    /// <param name="escapeCharacter">
+    /// The value to be assigned to the delimiter escape character.
+    /// </param>
+    void Initialize(string startDelimiter, string endDelimiter, char escapeCharacter);
 
     /// <summary>
     /// Sets the token start and token end delimiters and the delimiter escape character to the

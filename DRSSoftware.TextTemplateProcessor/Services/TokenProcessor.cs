@@ -114,7 +114,7 @@ internal class TokenProcessor : DependencyCheckerBase, ITokenExtractor, ITokenTr
     /// </returns>
     public string ExtractTokens(string text)
     {
-        TokenParser.InitializeParser(text, true);
+        TokenParser.Initialize(text, true);
 
         while (!TokenParser.EndOfText)
         {
@@ -193,7 +193,7 @@ internal class TokenProcessor : DependencyCheckerBase, ITokenExtractor, ITokenTr
     {
         _ = ModifiedText.Clear();
         _ = ModifiedText.Append(text);
-        TokenParser.InitializeParser(text);
+        TokenParser.Initialize(text);
 
         while (!TokenParser.EndOfText)
         {
@@ -221,36 +221,6 @@ internal class TokenProcessor : DependencyCheckerBase, ITokenExtractor, ITokenTr
         _ = ModifiedText.Replace(DelimiterService.DelimiterEscapeCharacter + DelimiterService.EndDelimiter, DelimiterService.EndDelimiter);
         return ModifiedText.ToString();
     }
-
-    /// <summary>
-    /// Resets the token delimiters and token escape character to their default values.
-    /// </summary>
-    public void ResetTokenDelimiters()
-        => DelimiterService.ResetTokenDelimiters();
-
-    /// <summary>
-    /// Sets the token start and token end delimiters and the delimiter escape character to the
-    /// specified values.
-    /// </summary>
-    /// <remarks>
-    /// The token start and token end delimiters and delimiter escape character values will remain
-    /// unchanged if any issues are identified with the proposed new values.
-    /// </remarks>
-    /// <param name="startDelimiter">
-    /// The new token start delimiter string.
-    /// </param>
-    /// <param name="endDelimiter">
-    /// The new token end delimiter string.
-    /// </param>
-    /// <param name="delimiterEscapeCharacter">
-    /// The new token escape character.
-    /// </param>
-    /// <returns>
-    /// <see langword="true"/> if the delimiter values were successfully changed. Otherwise, returns
-    /// <see langword="false"/>.
-    /// </returns>
-    public bool SetTokenDelimiters(string startDelimiter, string endDelimiter, char delimiterEscapeCharacter)
-        => DelimiterService.SetTokenDelimiters(startDelimiter, endDelimiter, delimiterEscapeCharacter);
 
     /// <summary>
     /// Gets the replacement value for the given token.

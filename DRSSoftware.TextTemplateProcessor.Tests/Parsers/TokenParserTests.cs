@@ -10,8 +10,8 @@ public class TokenParserTests : MoqUnitTestBase
     // indicates the order that the delimiters are found in the template text string.
 
     private const string EndDelimiter = DefaultTokenEndDelimiter;
-    private const string EscapedEndDelimiter = DefaultDelimiterEscapeCharacter + DefaultTokenEndDelimiter;
-    private const string EscapedStartDelimiter = DefaultDelimiterEscapeCharacter + DefaultTokenStartDelimiter;
+    private const string EscapedEndDelimiter = DefaultDelimiterEscapeString + DefaultTokenEndDelimiter;
+    private const string EscapedStartDelimiter = DefaultDelimiterEscapeString + DefaultTokenStartDelimiter;
     private const string StartDelimiter = DefaultTokenStartDelimiter;
 
     [Fact]
@@ -63,10 +63,10 @@ public class TokenParserTests : MoqUnitTestBase
     public void EscapeLastFoundTokenWhenNoTokenFound_ShouldDoNothing()
     {
         // Arrange
-        SetupDelimiterServiceMock(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, " ");
+        SetupDelimiterServiceMock(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, Space);
         TokenParser tokenParser = GetTokenParser();
         string expected = "text with no token strings";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
         _ = tokenParser.GetNextToken();
 
         // Act
@@ -92,7 +92,7 @@ public class TokenParserTests : MoqUnitTestBase
         string escapedTokenString = $"{EscapedStartDelimiter} {tokenName} {EscapedEndDelimiter}";
         string originalText = $"{prefixText}{tokenString}{suffixText}";
         string expected = $"{prefixText}{escapedTokenString}";
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
         _ = tokenParser.GetNextToken();
         _ = tokenParser.GetNextToken();
 
@@ -111,10 +111,10 @@ public class TokenParserTests : MoqUnitTestBase
     public void GetNextToken_Case0_ShouldReturnEmptyTokenInfoAndUnchangedText()
     {
         // Arrange
-        SetupDelimiterServiceMock(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, " ");
+        SetupDelimiterServiceMock(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, Space);
         TokenParser tokenParser = GetTokenParser();
         string expected = "string with no delimiters";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -144,7 +144,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -174,7 +174,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -208,7 +208,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -238,7 +238,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Exactly(2));
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -268,7 +268,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -302,7 +302,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -332,7 +332,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -370,7 +370,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -407,7 +407,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -437,7 +437,7 @@ public class TokenParserTests : MoqUnitTestBase
         string tokenString = $"{StartDelimiter}{caseString}{text2}{tokenName}{text3}{EndDelimiter}";
         string originalText = $"{text1}{tokenString}{text4}{StartDelimiter}";
         string expected = $"{text1}{tokenString}";
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -469,7 +469,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -502,7 +502,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -532,7 +532,7 @@ public class TokenParserTests : MoqUnitTestBase
         string tokenString = $"{StartDelimiter}{caseString}{text2}{tokenName}{text3}{EndDelimiter}";
         string originalText = $"{text1}{tokenString}{text4}{EscapedStartDelimiter}";
         string expected = $"{text1}{tokenString}";
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -564,7 +564,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -597,7 +597,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -628,7 +628,7 @@ public class TokenParserTests : MoqUnitTestBase
         string originalText = $"{text1}{tokenString}{text4}";
         string expected = $"{text1}{tokenString}";
         bool endOfText = string.IsNullOrEmpty(text4);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -656,7 +656,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -686,7 +686,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Exactly(2));
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -716,7 +716,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -741,7 +741,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string expected = $"{text1}{EscapedStartDelimiter}{text2}";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -771,7 +771,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -805,7 +805,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -835,7 +835,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -860,7 +860,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string expected = $"{text1}{EscapedStartDelimiter}{text2}{EscapedStartDelimiter}{text3}";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -890,7 +890,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -915,7 +915,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string expected = $"{text1}{EscapedStartDelimiter}{text2}{EscapedStartDelimiter}{text3}{EscapedEndDelimiter}{text4}";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -945,7 +945,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -979,7 +979,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1009,7 +1009,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1034,7 +1034,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string expected = $"{text1}{EscapedStartDelimiter}{text2}{EscapedEndDelimiter}{text3}";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1064,7 +1064,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1089,7 +1089,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string expected = $"{text1}{EscapedStartDelimiter}{text2}{EscapedEndDelimiter}{text3}{EscapedStartDelimiter}{text4}";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1119,7 +1119,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1153,7 +1153,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1187,7 +1187,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1221,7 +1221,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1251,7 +1251,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1285,7 +1285,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message2))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1315,7 +1315,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1340,7 +1340,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string expected = $"{text1}{EscapedEndDelimiter}{text2}";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1370,7 +1370,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1400,7 +1400,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1430,7 +1430,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1455,7 +1455,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string expected = $"{text1}{EscapedEndDelimiter}{text2}{EscapedStartDelimiter}{text3}";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1485,7 +1485,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1510,7 +1510,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string expected = $"{text1}{EscapedEndDelimiter}{text2}{EscapedStartDelimiter}{text3}{EscapedStartDelimiter}{text4}";
-        tokenParser.InitializeParser(expected, true);
+        tokenParser.Initialize(expected, true);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1540,7 +1540,7 @@ public class TokenParserTests : MoqUnitTestBase
         string tokenString1 = $"{StartDelimiter}{caseFlag1}{tokenName1}{EndDelimiter}";
         string tokenString2 = $"{StartDelimiter}{caseFlag2} {tokenName2} {EndDelimiter}";
         string templateText = $" {EscapedStartDelimiter} text {tokenString1} text {StartDelimiter}{tokenString2}";
-        tokenParser.InitializeParser(templateText);
+        tokenParser.Initialize(templateText);
 
         // Act
         TokenInfo tokenInfo1 = tokenParser.GetNextToken();
@@ -1569,7 +1569,7 @@ public class TokenParserTests : MoqUnitTestBase
         string tokenName = "Token1";
         string tokenString = $"{StartDelimiter}  {tokenName}  {EndDelimiter}";
         string templateText = $"text {firstStartDelimiter} text {secondStartDelimiter} text {endDelimiter} text {tokenString} text";
-        tokenParser.InitializeParser(templateText);
+        tokenParser.Initialize(templateText);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1590,7 +1590,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string templateText = $"text {EscapedStartDelimiter} text {EscapedStartDelimiter} text {StartDelimiter} text";
-        tokenParser.InitializeParser(templateText);
+        tokenParser.Initialize(templateText);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1621,7 +1621,7 @@ public class TokenParserTests : MoqUnitTestBase
         SetupDelimiterServiceMock();
         TokenParser tokenParser = GetTokenParser();
         string templateText = $"text {firstStartDelimiter} text {secondDelimiter} text {thirdDelimiter} text";
-        tokenParser.InitializeParser(templateText);
+        tokenParser.Initialize(templateText);
 
         // Act
         TokenInfo tokenInfo = tokenParser.GetNextToken();
@@ -1644,7 +1644,7 @@ public class TokenParserTests : MoqUnitTestBase
         TokenParser tokenParser = GetTokenParser();
         string startDelimiter = "<{{";
         string endDelimiter = "}>";
-        string escapeCharacter = "!";
+        char escapeCharacter = '!';
         string tokenName = "Token1";
         string tokenString = $"{startDelimiter}{tokenName}{endDelimiter}";
         string originalText = $"text {startDelimiter} text {tokenString} text {endDelimiter} {escapeCharacter}{startDelimiter} text {startDelimiter} text {startDelimiter} text";
@@ -1662,7 +1662,7 @@ public class TokenParserTests : MoqUnitTestBase
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message3))
             .Verifiable(Times.Once);
-        tokenParser.InitializeParser(originalText, true);
+        tokenParser.Initialize(originalText, true);
 
         // Act
         TokenInfo tokenInfo1 = tokenParser.GetNextToken();
@@ -1713,7 +1713,7 @@ public class TokenParserTests : MoqUnitTestBase
 
     private void SetupDelimiterServiceMock(string startDelimiter = DefaultTokenStartDelimiter,
                                            string endDelimiter = DefaultTokenEndDelimiter,
-                                           string escapeCharacter = DefaultDelimiterEscapeCharacter)
+                                           char escapeCharacter = DefaultDelimiterEscapeCharacter)
     {
         GetMock<IDelimiterService>()
             .SetupGet(x => x.StartDelimiter)
@@ -1724,11 +1724,11 @@ public class TokenParserTests : MoqUnitTestBase
             .Returns(endDelimiter)
             .Verifiable();
 
-        if (escapeCharacter[0] is not Space)
+        if (escapeCharacter is not Space)
         {
             GetMock<IDelimiterService>()
                 .SetupGet(x => x.DelimiterEscapeCharacter)
-                .Returns(escapeCharacter[0])
+                .Returns(escapeCharacter)
                 .Verifiable();
         }
     }

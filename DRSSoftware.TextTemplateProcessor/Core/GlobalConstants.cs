@@ -41,7 +41,13 @@ internal static class GlobalConstants
     /// cref="DefaultTokenEndDelimiter"/> when they should be treated as normal text rather than the
     /// start and end delimiters of a token.
     /// </remarks>
-    public const string DefaultDelimiterEscapeCharacter = "\\";
+    public const char DefaultDelimiterEscapeCharacter = '\\';
+
+    /// <summary>
+    /// The string representation of <see cref="DefaultDelimiterEscapeCharacter"/>. Used in unit
+    /// tests where constant string values are required.
+    /// </summary>
+    public const string DefaultDelimiterEscapeString = "\\";
 
     /// <summary>
     /// The default <see cref="OperationType"/> that is used when creating a new instance of the

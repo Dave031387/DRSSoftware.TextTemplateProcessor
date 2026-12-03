@@ -26,32 +26,4 @@ internal interface ITokenExtractor
     /// The given <paramref name="text"/> after being modified to escape any invalid token delimiters.
     /// </returns>
     string ExtractTokens(string text);
-
-    /// <summary>
-    /// Resets the token delimiters and delimiter escape character to their default values.
-    /// </summary>
-    void ResetTokenDelimiters();
-
-    /// <summary>
-    /// Sets the token start and token end delimiters and the delimiter escape character to the
-    /// specified values.
-    /// </summary>
-    /// <remarks>
-    /// The token start and token end delimiters and delimiter escape character values will remain
-    /// unchanged if any issues are identified with the proposed new values.
-    /// </remarks>
-    /// <param name="startDelimiter">
-    /// The new token start delimiter string.
-    /// </param>
-    /// <param name="endDelimiter">
-    /// The new token end delimiter string.
-    /// </param>
-    /// <param name="delimiterEscapeCharacter">
-    /// The new token escape character.
-    /// </param>
-    /// <returns>
-    /// <see langword="true"/> if the delimiter values were successfully changed. Otherwise, returns
-    /// <see langword="false"/>.
-    /// </returns>
-    bool SetTokenDelimiters(string startDelimiter, string endDelimiter, char delimiterEscapeCharacter);
 }

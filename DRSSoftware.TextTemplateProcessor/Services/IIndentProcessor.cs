@@ -58,9 +58,12 @@ internal interface IIndentProcessor
     int GetIndent(TextItem textItem);
 
     /// <summary>
-    /// Initializes the state of this <see cref="IIndentProcessor"/> object.
+    /// Initializes the state of this <see cref="IndentProcessor"/> object.
     /// </summary>
-    void Initialize();
+    /// <param name="tabSize">
+    /// The initial value to be assigned to the tab size.
+    /// </param>
+    void Initialize(int tabSize);
 
     /// <summary>
     /// Determines whether or not the given string value represents a valid integer indent value.
@@ -99,12 +102,6 @@ internal interface IIndentProcessor
     /// converted to a valid tab size value.
     /// </remarks>
     bool IsValidTabSizeValue(string stringValue, out int tabSize);
-
-    /// <summary>
-    /// Resets the current indent value to zero and sets the tab size to the default value. Also,
-    /// clears any saved indent and tab size values that haven't yet been restored.
-    /// </summary>
-    void Reset();
 
     /// <summary>
     /// Restores the current indent and tab size from the saved values.

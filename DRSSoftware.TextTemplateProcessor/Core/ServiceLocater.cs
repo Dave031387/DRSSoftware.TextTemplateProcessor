@@ -25,6 +25,7 @@ internal static class ServiceLocater
         .AddSingleton<IOptionParser, OptionParser>()
         .AddSingleton<IPathValidator, PathValidator>()
         .AddSingleton<ISegmentHeaderParser, SegmentHeaderParser>()
+        .AddSingleton<ISegmentGenerator, SegmentGenerator>()
         .AddSingleton<ISegmentManager, SegmentManager>()
         .AddSingleton<ITemplateFileService, TemplateFileService>()
         .AddSingleton<ITemplateParser, TemplateParser>()

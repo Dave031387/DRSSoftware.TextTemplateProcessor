@@ -71,5 +71,5 @@ internal interface ITokenParser
     /// <param name="shouldValidateTokenDelimiters">
     /// A value indicating whether token delimiters on the current template text line should be validated.
     /// </param>
-    void InitializeParser(string templateText, bool shouldValidateTokenDelimiters = false);
+    void Initialize(string templateText, bool shouldValidateTokenDelimiters = false);
 }
