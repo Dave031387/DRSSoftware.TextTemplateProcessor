@@ -27,6 +27,14 @@ internal class SegmentManager : DependencyCheckerBase, ISegmentManager
         => Logger = NullDependencyCheck(logger, nameof(logger));
 
     /// <summary>
+    /// Gets a value indicating whether or not the segment control dictionary is empty.
+    /// </summary>
+    /// <remarks>
+    /// This property returns <see langword="true"/> if no segment control information has been loaded.
+    /// </remarks>
+    public bool IsSegmentDictionaryEmpty => _controlItems.Count is 0;
+
+    /// <summary>
     /// Gets a reference to the logger service.
     /// </summary>
     private ILogger Logger
@@ -242,7 +250,7 @@ internal class SegmentManager : DependencyCheckerBase, ISegmentManager
     /// </summary>
     public void ResetAllSegments()
     {
-        if (_controlItems.Count > 0)
+        if (!IsSegmentDictionaryEmpty)
         {
             foreach (ControlItem controlItem in _controlItems.Values)
             {

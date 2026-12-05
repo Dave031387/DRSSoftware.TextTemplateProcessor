@@ -7,6 +7,17 @@
 internal interface ISegmentManager
 {
     /// <summary>
+    /// Gets a value indicating whether or not the segment control dictionary is empty.
+    /// </summary>
+    /// <remarks>
+    /// This property returns <see langword="true"/> if no segment control information has been loaded.
+    /// </remarks>
+    bool IsSegmentDictionaryEmpty
+    {
+        get;
+    }
+
+    /// <summary>
     /// Adds the given control item to the control items dictionary.
     /// </summary>
     /// <param name="controlItem">

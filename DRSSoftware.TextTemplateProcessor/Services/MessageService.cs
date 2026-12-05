@@ -48,6 +48,7 @@ internal static class MessageService
     internal const string MsgGeneratedTextIsEmpty = "The generated text is empty. The output file will not be written to.";
     internal const string MsgGeneratedTextIsNull = "Unable to write to the output file because the generated text is null.";
     internal const string MsgGeneratedTextNotWritten = "A request has been made to clear the generated text before it has been written to an output file.";
+    internal const string MsgGeneratingSegment = "Generating{1} segment {0}.";
     internal const string MsgIndentValueMustBeValidNumber = "The specified indent value \"{0}\" is not a valid integer value.";
     internal const string MsgIndentValueOutOfRange = "The indent value must be a number between {1} and {2} but the specified value was {0}.";
     internal const string MsgInvalidControlCode = "The following template line doesn't begin with a valid control code and will be discarded: \"{0}\"";
@@ -87,14 +88,14 @@ internal static class MessageService
     internal const string MsgPadSegmentNameSameAsSegmentName = "The pad segment name and segment header name for segment {0} are identical. The pad segment name will be ignored.";
     internal const string MsgParsingCompletedSuccessfully = "Parsing of file \"{0}\" has completed successfully.";
     internal const string MsgPathIsNotRooted = "Expected a rooted path, but found \"{0}\"";
-    internal const string MsgProcessingSegment = "Processing segment {0}...";
     internal const string MsgProcessingSummary = "Processing summary:";
     internal const string MsgRootPathIsNull = "The root directory path must not be null.";
     internal const string MsgSegmentHasBeenAdded = "Segment {0} has been added to the control dictionary.";
+    internal const string MsgSegmentHasBeenGenerated = "Generation of{1} segment {0} has been completed";
     internal const string MsgSegmentHasBeenReset = "Segment {0} has been reset.";
-    internal const string MsgSegmentHasNoTextLines = "Tried to generate segment {0} but the segment has no text lines.";
+    internal const string MsgSegmentHasNoTextLines = "Unable to generate segment {0} because the segment has no valid text lines.";
     internal const string MsgSegmentNameIsMissing = "The segment header must contain a valid segment name starting in column {0}. The segment will be ignored.";
-    internal const string MsgSegmentNameIsNullOrWhitespace = "The segment name passed into the GenerateSegment method was null, empty or whitespace.";
+    internal const string MsgSegmentNameIsNullOrWhitespace = "Segment generation failed because the segment name given was null, empty or whitespace.";
     internal const string MsgSegmentWillBeRemoved = "Segment {0} will be removed from the control dictionary.";
     internal const string MsgStartingToParseFile = "Starting to parse template file \"{0}\"";
     internal const string MsgTabSizeHasBeenReset = "The tab size value has been reset from {0} back to {1}.";
