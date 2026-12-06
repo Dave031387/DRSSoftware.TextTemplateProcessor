@@ -4,6 +4,76 @@
 public class SegmentManagerTests : MoqUnitTestBase
 {
     [Fact]
+    public void AddControlItemWhenMultipleLevelsOfPadSegmentsAreFound_ShouldAddControlItemLogErrorMessage()
+    {
+        // Arrange
+        string segmentName = "segment1";
+        string padSegment1 = "padSegment1";
+        string padSegment2 = "padSegment2";
+        ControlItem controlItem1 = new()
+        {
+            SegmentName = padSegment1
+        };
+        ControlItem controlItem2 = new()
+        {
+            SegmentName = padSegment2,
+            PadSegment = padSegment1
+        };
+        ControlItem controlItem3 = new()
+        {
+            SegmentName = segmentName,
+            PadSegment = padSegment2,
+            FirstTimeIndent = 2,
+            TabSize = 3
+        };
+        ControlItem expected = new()
+        {
+            SegmentName = segmentName,
+            FirstTimeIndent = 2,
+            TabSize = 3
+        };
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, padSegment1);
+        string message2 = GetMessage(MsgSegmentHasBeenAdded, padSegment2);
+        string message3 = GetMessage(MsgMultipleLevelsOfPadSegments, segmentName, padSegment2);
+        string message4 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, message1))
+            .Verifiable(Times.Once);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, message2))
+            .Verifiable(Times.Once);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Error, message3))
+            .Verifiable(Times.Once);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, message4))
+            .Verifiable(Times.Once);
+        SegmentManager manager = GetSegmentManager();
+        _ = manager.AddControlItem(controlItem1);
+        _ = manager.AddControlItem(controlItem2);
+
+        // Act
+        bool actual = manager.AddControlItem(controlItem3);
+
+        // Assert
+        actual
+            .Should()
+            .BeTrue();
+        manager.ContainsSegment(segmentName)
+            .Should()
+            .BeTrue();
+        manager.IsEmptySegment(segmentName)
+            .Should()
+            .BeTrue();
+        manager.GetControlItem(segmentName)
+            .Should()
+            .NotBeNull()
+            .And
+            .Be(expected);
+        VerifyMocks();
+    }
+
+    [Fact]
     public void AddControlItemWhenNoErrors_ShouldAddControlItemAndReturnTrue()
     {
         // Arrange
@@ -31,6 +101,67 @@ public class SegmentManagerTests : MoqUnitTestBase
         manager.IsEmptySegment(segmentName)
             .Should()
             .BeTrue();
+        VerifyMocks();
+    }
+
+    [Fact]
+    public void AddControlItemWhenPadSegmentHasFirstTimeIndent_ShouldAddControlItemAndLogWarningMessage()
+    {
+        // Arrange
+        string segmentName = "segment1";
+        string padSegment = "padSegment";
+        ControlItem controlItem1 = new()
+        {
+            SegmentName = padSegment,
+            FirstTimeIndent = 2,
+            TabSize = 3
+        };
+        ControlItem controlItem2 = new()
+        {
+            SegmentName = segmentName,
+            PadSegment = padSegment
+        };
+        ControlItem expected = new()
+        {
+            SegmentName = padSegment,
+            TabSize = 3
+        };
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, padSegment);
+        string message2 = GetMessage(MsgFirstTimeIndentOnPadSegment, padSegment);
+        string message3 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, message1))
+            .Verifiable(Times.Once);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Warning, message2))
+            .Verifiable(Times.Once);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, message3))
+            .Verifiable(Times.Once);
+        SegmentManager manager = GetSegmentManager();
+        _ = manager.AddControlItem(controlItem1);
+
+        // Act
+        bool actual = manager.AddControlItem(controlItem2);
+
+        // Assert
+        actual
+            .Should()
+            .BeTrue();
+        manager.ContainsSegment(segmentName)
+            .Should()
+            .BeTrue();
+        manager.IsEmptySegment(segmentName)
+            .Should()
+            .BeTrue();
+        manager.ContainsSegment(padSegment)
+            .Should()
+            .BeTrue();
+        manager.GetControlItem(padSegment)
+            .Should()
+            .NotBeNull()
+            .And
+            .Be(expected);
         VerifyMocks();
     }
 

@@ -209,7 +209,7 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </param>
     private void Generate(string segmentName, bool isPadSegment, Dictionary<string, string>? tokenNameValuePairs = null)
     {
-        string padLiteral = isPadSegment ? segmentName : string.Empty;
+        string padLiteral = isPadSegment ? " pad" : string.Empty;
         CurrentSegmentName = segmentName ?? string.Empty;
         Locater.CurrentLocationName = CurrentSegmentName;
         Locater.LineNumber = 0;

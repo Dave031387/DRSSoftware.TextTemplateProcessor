@@ -299,6 +299,39 @@ public class FileAndDirectoryServiceTests
         DeleteTestDirectory(expected);
     }
 
+    [Fact]
+    public void FileExists_ShouldReturnFalseWhenFileDoesNotExist()
+    {
+        // Arrange
+        FileAndDirectoryService service = new();
+
+        // Act
+        bool actual = service.FileExists(NextAbsoluteFilePath);
+
+        // Assert
+        actual
+            .Should()
+            .BeFalse();
+    }
+
+    [Fact]
+    public void FileExists_ShouldReturnTrueWhenFileExists()
+    {
+        // Arrange
+        FileAndDirectoryService service = new();
+        string directoryPath = NextAbsoluteDirectoryPath;
+        string filePath = CreateTestFile(directoryPath, []);
+
+        // Act
+        bool actual = service.FileExists(filePath);
+
+        // Assert
+        actual
+            .Should()
+            .BeTrue();
+        DeleteTestDirectory(directoryPath);
+    }
+
     [Theory]
     [MemberData(nameof(TestData.PathStrings), MemberType = typeof(TestData))]
     public void GetDirectoryName_ShouldReturnDirectoryName(string? path, string expected, string _)

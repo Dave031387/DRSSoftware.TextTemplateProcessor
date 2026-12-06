@@ -38,6 +38,7 @@ internal static class MessageService
     internal const string MsgFileSuccessfullyRead = "The text template file has been successfully read. Total line count: {0}";
     internal const string MsgFirstTimeIndentHasBeenTruncated = "The calculated first time indent for segment {0} went negative. It will be set to zero.";
     internal const string MsgFirstTimeIndentIsInvalid = $"The {FirstTimeIndentOption} option value specified on the {{0}} segment header must be a number between {{2}} and {{3}} but the specified value was {{1}}.";
+    internal const string MsgFirstTimeIndentOnPadSegment = "The first time indent specified for pad segment {0} has no meaning for pad segments and will be ignored.";
     internal const string MsgFirstTimeIndentSetToZero = $"A {FirstTimeIndentOption} option value of zero was specified on the {{0}} segment header. This value disables the first time indent processing for the segment.";
     internal const string MsgFoundDuplicateFileHeaderOption = "The option \"{0}\" appears more than once on the file header. Only the first occurrence will be used.";
     internal const string MsgFoundDuplicateSegmentHeaderOption = "The option \"{1}\" appears more than once on the {0} segment header. Only the first occurrence will be used.";

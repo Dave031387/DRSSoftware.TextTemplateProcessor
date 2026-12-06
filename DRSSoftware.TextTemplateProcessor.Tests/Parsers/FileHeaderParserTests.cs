@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using FileHeaderOption = (string Name, string Value);
 
 namespace DRSSoftware.TextTemplateProcessor.Parsers;
 
@@ -103,10 +104,14 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string endDelimiter = "}}";
         char escapeCharacter = '!';
         string escapeCharacterString = escapeCharacter.ToString();
-        string fileHeader = SetupOptionParserGet((TabSizeOption, tabSizeString),
-                                                 (StartDelimiterOption, startDelimiter),
-                                                 (EndDelimiterOption, endDelimiter),
-                                                 (DelimiterEscapeOption, escapeCharacterString));
+        FileHeaderOption tabSizeOption = (TabSizeOption, tabSizeString);
+        FileHeaderOption startDelimiterOption = (StartDelimiterOption, startDelimiter);
+        FileHeaderOption endDelimiterOption = (EndDelimiterOption, endDelimiter);
+        FileHeaderOption delimiterEscapeOption = (DelimiterEscapeOption, escapeCharacterString);
+        string fileHeader = SetupOptionParserGet(tabSizeOption,
+                                                 startDelimiterOption,
+                                                 endDelimiterOption,
+                                                 delimiterEscapeOption);
         SetupOptionParserParse(TabSizeOption, tabSizeString, true);
         SetupOptionParserParse(StartDelimiterOption, startDelimiter, true);
         SetupOptionParserParse(EndDelimiterOption, endDelimiter, true);
@@ -143,7 +148,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         string invalidValue = "xx";
-        string fileHeaderText = SetupOptionParserGet((DelimiterEscapeOption, invalidValue));
+        FileHeaderOption delimiterEscapeOption = (DelimiterEscapeOption, invalidValue);
+        string fileHeaderText = SetupOptionParserGet(delimiterEscapeOption);
         string message1 = GetMessage(MsgDelimiterEscapeMustBeSingleCharacter);
         SetupOptionParserParse(DelimiterEscapeOption, invalidValue, true);
         GetMock<ILogger>()
@@ -164,7 +170,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         string invalidValue = "x";
         char delimiterEscape = invalidValue[0];
-        string fileHeaderText = SetupOptionParserGet((DelimiterEscapeOption, invalidValue));
+        FileHeaderOption delimiterEscapeOption = (DelimiterEscapeOption, invalidValue);
+        string fileHeaderText = SetupOptionParserGet(delimiterEscapeOption);
         string message = GetMessage(MsgInvalidTokenDelimitersSpecifiedOnFileHeader);
         SetupOptionParserParse(DelimiterEscapeOption, invalidValue, true);
         GetMock<IDelimiterService>()
@@ -188,7 +195,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         string invalidValue = "x";
-        string fileHeaderText = SetupOptionParserGet((EndDelimiterOption, invalidValue));
+        FileHeaderOption endDelimiterOption = (EndDelimiterOption, invalidValue);
+        string fileHeaderText = SetupOptionParserGet(endDelimiterOption);
         string message = GetMessage(MsgInvalidTokenDelimitersSpecifiedOnFileHeader);
         SetupOptionParserParse(EndDelimiterOption, invalidValue, true);
         GetMock<IDelimiterService>()
@@ -213,7 +221,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         string optionName = "Invalid";
         string optionValue = "value";
-        string fileHeaderText = SetupOptionParserGet((optionName, optionValue));
+        FileHeaderOption invalidOption = (optionName, optionValue);
+        string fileHeaderText = SetupOptionParserGet(invalidOption);
         SetupOptionParserParse(optionName, optionValue);
         FileHeaderParser parser = GetFileHeaderParser();
 
@@ -229,7 +238,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         string invalidValue = "x";
-        string fileHeaderText = SetupOptionParserGet((StartDelimiterOption, invalidValue));
+        FileHeaderOption startDelimiterOption = (StartDelimiterOption, invalidValue);
+        string fileHeaderText = SetupOptionParserGet(startDelimiterOption);
         string message = GetMessage(MsgInvalidTokenDelimitersSpecifiedOnFileHeader);
         SetupOptionParserParse(StartDelimiterOption, invalidValue, true);
         GetMock<IDelimiterService>()
@@ -254,7 +264,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         string invalidValue = "invalid";
         int intValue = It.IsAny<int>();
-        string fileHeaderText = SetupOptionParserGet((TabSizeOption, invalidValue));
+        FileHeaderOption tabSizeOption = (TabSizeOption, invalidValue);
+        string fileHeaderText = SetupOptionParserGet(tabSizeOption);
         string message = GetMessage(MsgInvalidFileHeaderTabSizeOption, invalidValue, DefaultTabSize);
         SetupOptionParserParse(TabSizeOption, invalidValue, true);
         GetMock<IIndentProcessor>()
@@ -280,7 +291,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         string value1 = "!";
         string value2 = "^";
         char delimiterEscape = value1[0];
-        string fileHeaderText = SetupOptionParserGet((DelimiterEscapeOption, value1), (DelimiterEscapeOption, value2));
+        FileHeaderOption delimiterEscapeOption1 = (DelimiterEscapeOption, value1);
+        FileHeaderOption delimiterEscapeOption2 = (DelimiterEscapeOption, value2);
+        string fileHeaderText = SetupOptionParserGet(delimiterEscapeOption1, delimiterEscapeOption2);
         string message = GetMessage(MsgFoundDuplicateFileHeaderOption, DelimiterEscapeOption);
         SetupOptionParserParse(DelimiterEscapeOption, value1, true);
         GetMock<IDelimiterService>()
@@ -306,7 +319,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         string value1 = "=)";
         string value2 = ")]";
-        string fileHeaderText = SetupOptionParserGet((EndDelimiterOption, value1), (EndDelimiterOption, value2));
+        FileHeaderOption endDelimiterOption1 = (EndDelimiterOption, value1);
+        FileHeaderOption endDelimiterOption2 = (EndDelimiterOption, value2);
+        string fileHeaderText = SetupOptionParserGet(endDelimiterOption1, endDelimiterOption2);
         string message = GetMessage(MsgFoundDuplicateFileHeaderOption, EndDelimiterOption);
         SetupOptionParserParse(EndDelimiterOption, value1, true);
         GetMock<IDelimiterService>()
@@ -332,7 +347,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         string value1 = "(=";
         string value2 = "[(";
-        string fileHeaderText = SetupOptionParserGet((StartDelimiterOption, value1), (StartDelimiterOption, value2));
+        FileHeaderOption startDelimiterOption1 = (StartDelimiterOption, value1);
+        FileHeaderOption startDelimiterOption2 = (StartDelimiterOption, value2);
+        string fileHeaderText = SetupOptionParserGet(startDelimiterOption1, startDelimiterOption2);
         string message = GetMessage(MsgFoundDuplicateFileHeaderOption, StartDelimiterOption);
         SetupOptionParserParse(StartDelimiterOption, value1, true);
         GetMock<IDelimiterService>()
@@ -360,7 +377,9 @@ public class FileHeaderParserTests : MoqUnitTestBase
         int intValue2 = 5;
         string stringValue1 = intValue1.ToString();
         string stringValue2 = intValue2.ToString();
-        string fileHeaderText = SetupOptionParserGet((TabSizeOption, stringValue1), (TabSizeOption, stringValue2));
+        FileHeaderOption tabSizeOption1 = (TabSizeOption, stringValue1);
+        FileHeaderOption tabSizeOption2 = (TabSizeOption, stringValue2);
+        string fileHeaderText = SetupOptionParserGet(tabSizeOption1, tabSizeOption2);
         string message = GetMessage(MsgFoundDuplicateFileHeaderOption, TabSizeOption);
         SetupOptionParserParse(TabSizeOption, stringValue1, true);
         GetMock<IIndentProcessor>()
@@ -407,7 +426,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         string optionValue = "!";
         char delimiterEscape = optionValue[0];
-        string fileHeaderText = SetupOptionParserGet((DelimiterEscapeOption, optionValue));
+        FileHeaderOption delimiterEscapeOption = (DelimiterEscapeOption, optionValue);
+        string fileHeaderText = SetupOptionParserGet(delimiterEscapeOption);
         SetupOptionParserParse(DelimiterEscapeOption, optionValue, true);
         GetMock<IDelimiterService>()
             .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, DefaultTokenEndDelimiter, delimiterEscape))
@@ -427,7 +447,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         string endDelimiter = "=]";
-        string fileHeaderText = SetupOptionParserGet((EndDelimiterOption, endDelimiter));
+        FileHeaderOption endDelimiterOption = (EndDelimiterOption, endDelimiter);
+        string fileHeaderText = SetupOptionParserGet(endDelimiterOption);
         SetupOptionParserParse(EndDelimiterOption, endDelimiter, true);
         GetMock<IDelimiterService>()
             .Setup(x => x.SetTokenDelimiters(DefaultTokenStartDelimiter, endDelimiter, DefaultDelimiterEscapeCharacter))
@@ -447,7 +468,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         string startDelimiter = "[=";
-        string fileHeaderText = SetupOptionParserGet((StartDelimiterOption, startDelimiter));
+        FileHeaderOption startDelimiterOption = (StartDelimiterOption, startDelimiter);
+        string fileHeaderText = SetupOptionParserGet(startDelimiterOption);
         SetupOptionParserParse(StartDelimiterOption, startDelimiter, true);
         GetMock<IDelimiterService>()
             .Setup(x => x.SetTokenDelimiters(startDelimiter, DefaultTokenEndDelimiter, DefaultDelimiterEscapeCharacter))
@@ -468,7 +490,8 @@ public class FileHeaderParserTests : MoqUnitTestBase
         // Arrange
         int intValue = 2;
         string stringValue = intValue.ToString();
-        string fileHeaderText = SetupOptionParserGet((TabSizeOption, stringValue));
+        FileHeaderOption tabSizeOption = (TabSizeOption, stringValue);
+        string fileHeaderText = SetupOptionParserGet(tabSizeOption);
         SetupOptionParserParse(TabSizeOption, stringValue, true);
         GetMock<IIndentProcessor>()
             .Setup(x => x.IsValidTabSizeValue(stringValue, out intValue))
@@ -492,24 +515,15 @@ public class FileHeaderParserTests : MoqUnitTestBase
                GetMock<ILogger>().Object,
                GetMock<IOptionParser>().Object);
 
-    private string SetupOptionParserGet(params (string optionName, string optionValue)[] options)
+    private string SetupOptionParserGet(params FileHeaderOption[] options)
     {
         StringBuilder textBuffer = new($"{FileHeaderCode} ", 100);
         List<string> optionStrings = [];
 
-        foreach ((string optionName, string optionValue) in options)
+        foreach (FileHeaderOption option in options)
         {
-            string optionString = $"{optionName}={optionValue}";
-
-            if (optionStrings.Count is 0)
-            {
-                textBuffer.Append($"{optionString}");
-            }
-            else
-            {
-                textBuffer.Append($", {optionString}");
-            }
-
+            string optionString = $"{option.Name}={option.Value}";
+            textBuffer.Append($"{optionString} ");
             optionStrings.Add(optionString);
         }
 

@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using SegmentHeaderOption = (string Name, string Value);
 
 namespace DRSSoftware.TextTemplateProcessor.Parsers;
 
@@ -81,7 +82,9 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         int intValue = 2;
         string stringValue = intValue.ToString();
         string padSegment = "PadSegment";
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (FirstTimeIndentOption, stringValue), (PadSegmentNameOption, padSegment));
+        SegmentHeaderOption firstTimeIndentOption = (FirstTimeIndentOption, stringValue);
+        SegmentHeaderOption padSegmentNameOption = (PadSegmentNameOption, padSegment);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption, padSegmentNameOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = intValue,
@@ -114,7 +117,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         string segmentName = "ABC123";
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (PadSegmentNameOption, segmentName));
+        SegmentHeaderOption padSegmentNameOption = (PadSegmentNameOption, segmentName);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, padSegmentNameOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -243,7 +247,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string segmentName = "ABC123";
         int intValue = 0;
         string stringValue = intValue.ToString();
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (FirstTimeIndentOption, stringValue));
+        SegmentHeaderOption firstTimeIndentOption = (FirstTimeIndentOption, stringValue);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -281,7 +286,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string segmentName = "ABC123";
         int intValue = 99;
         string stringValue = intValue.ToString();
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (FirstTimeIndentOption, stringValue));
+        SegmentHeaderOption firstTimeIndentOption = (FirstTimeIndentOption, stringValue);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -319,7 +325,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string segmentName = "ABC123";
         string optionName = "INVALID";
         string optionValue = "value";
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (optionName, optionValue));
+        SegmentHeaderOption invalidOption = (optionName, optionValue);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, invalidOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -348,7 +355,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         // Arrange
         string segmentName = "ABC123";
         string invalidPadSegmentName = "_wrong";
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (PadSegmentNameOption, invalidPadSegmentName));
+        SegmentHeaderOption padSegmentNameOption = (PadSegmentNameOption, invalidPadSegmentName);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, padSegmentNameOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -382,7 +390,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string segmentName = "ABC123";
         int intValue = 99;
         string stringValue = intValue.ToString();
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (TabSizeOption, stringValue));
+        SegmentHeaderOption tabSizeOption = (TabSizeOption, stringValue);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, tabSizeOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -422,7 +431,9 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string stringValue1 = firstValue.ToString();
         int secondValue = MaxIndentValue;
         string stringValue2 = secondValue.ToString();
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (FirstTimeIndentOption, stringValue1), (FirstTimeIndentOption, stringValue2));
+        SegmentHeaderOption firstTimeIndentOption1 = (FirstTimeIndentOption, stringValue1);
+        SegmentHeaderOption firstTimeIndentOption2 = (FirstTimeIndentOption, stringValue2);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption1, firstTimeIndentOption2);
         ControlItem expected = new()
         {
             FirstTimeIndent = firstValue,
@@ -461,7 +472,9 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string segmentName = "ABC123";
         string firstValue = "PadSegment1";
         string secondValue = "PadSegment2";
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (PadSegmentNameOption, firstValue), (PadSegmentNameOption, secondValue));
+        SegmentHeaderOption padSegmentNameOption1 = (PadSegmentNameOption, firstValue);
+        SegmentHeaderOption padSegmentNameOption2 = (PadSegmentNameOption, secondValue);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, padSegmentNameOption1, padSegmentNameOption2);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -498,7 +511,9 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string stringValue1 = firstValue.ToString();
         int secondValue = MaxTabSize;
         string stringValue2 = secondValue.ToString();
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (TabSizeOption, stringValue1), (TabSizeOption, stringValue2));
+        SegmentHeaderOption tabSizeOption1 = (TabSizeOption, stringValue1);
+        SegmentHeaderOption tabSizeOption2 = (TabSizeOption, stringValue2);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, tabSizeOption1, tabSizeOption2);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -537,7 +552,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string segmentName = "ABC123";
         int intValue = 3;
         string stringValue = intValue.ToString();
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (FirstTimeIndentOption, stringValue));
+        SegmentHeaderOption firstTimeIndentOption = (FirstTimeIndentOption, stringValue);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = intValue,
@@ -570,7 +586,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         // Arrange
         string segmentName = "ABC123";
         string validPadSegmentName = "valid_pad_segment";
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (PadSegmentNameOption, validPadSegmentName));
+        SegmentHeaderOption padSegmentNameOption = (PadSegmentNameOption, validPadSegmentName);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, padSegmentNameOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -600,7 +617,8 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string segmentName = "ABC123";
         int intValue = 3;
         string stringValue = intValue.ToString();
-        string segmentHeaderLine = SetupOptionParserGet(segmentName, (TabSizeOption, stringValue));
+        SegmentHeaderOption tabSizeOption = (TabSizeOption, stringValue);
+        string segmentHeaderLine = SetupOptionParserGet(segmentName, tabSizeOption);
         ControlItem expected = new()
         {
             FirstTimeIndent = 0,
@@ -671,24 +689,15 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         }
     }
 
-    private string SetupOptionParserGet(string segmentName, params (string optionName, string optionValue)[] options)
+    private string SetupOptionParserGet(string segmentName, params SegmentHeaderOption[] options)
     {
-        StringBuilder textBuffer = new($"{SegmentHeaderCode} {segmentName}", 100);
+        StringBuilder textBuffer = new($"{SegmentHeaderCode} {segmentName} ", 100);
         List<string> optionStrings = [segmentName];
 
-        foreach ((string optionName, string optionValue) in options)
+        foreach (SegmentHeaderOption option in options)
         {
-            string optionString = $"{optionName}={optionValue}";
-
-            if (optionStrings.Count is 0)
-            {
-                textBuffer.Append($" {optionString}");
-            }
-            else
-            {
-                textBuffer.Append($", {optionString}");
-            }
-
+            string optionString = $"{option.Name}={option.Value}";
+            textBuffer.Append($"{optionString} ");
             optionStrings.Add(optionString);
         }
 

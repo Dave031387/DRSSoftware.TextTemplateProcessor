@@ -373,11 +373,26 @@ internal class SegmentManager : DependencyCheckerBase, ISegmentManager
     private ControlItem ValidatePadSegment(ControlItem controlItem)
     {
         string message;
+        string padSegmentName = controlItem.PadSegment;
 
-        if (_controlItems.TryGetValue(controlItem.PadSegment, out ControlItem? padControlItem))
+        if (_controlItems.TryGetValue(padSegmentName, out ControlItem? padControlItem))
         {
             if (string.IsNullOrEmpty(padControlItem.PadSegment))
             {
+                if (padControlItem.FirstTimeIndent is not 0)
+                {
+                    message = GetMessage(MsgFirstTimeIndentOnPadSegment, padSegmentName);
+                    Logger.Log(LogSeverity.Warning, message);
+                    ControlItem newPadControlItem = new()
+                    {
+                        SegmentName = padSegmentName,
+                        TabSize = padControlItem.TabSize
+                    };
+
+                    _ = _controlItems.Remove(padSegmentName);
+                    _controlItems.Add(padSegmentName, newPadControlItem);
+                }
+
                 return controlItem;
             }
             else
@@ -394,10 +409,8 @@ internal class SegmentManager : DependencyCheckerBase, ISegmentManager
         return new()
         {
             SegmentName = controlItem.SegmentName,
-            PadSegment = string.Empty,
             FirstTimeIndent = controlItem.FirstTimeIndent,
-            TabSize = controlItem.TabSize,
-            IsFirstTime = controlItem.IsFirstTime
+            TabSize = controlItem.TabSize
         };
     }
 }

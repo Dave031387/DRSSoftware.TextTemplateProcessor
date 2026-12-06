@@ -104,6 +104,7 @@ internal class TemplateFileService : DependencyCheckerBase, ITemplateFileService
     /// An <see cref="IEnumerator"/> object that can be used to iterate over the text lines from the
     /// text template file.
     /// </returns>
+    [ExcludeFromCodeCoverage]
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>

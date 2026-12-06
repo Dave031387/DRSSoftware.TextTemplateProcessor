@@ -72,32 +72,50 @@ internal class OptionParser : DependencyCheckerBase, IOptionParser
     public Option Parse(string optionString, OptionValidator validator, string optionGroupName, string? identifier = null)
     {
         Option option = new();
-        int optionIndex;
         string identifierString = identifier is null
             ? optionGroupName
             : $"{identifier} {optionGroupName}";
+        int optionIndex = GetOptionValueSeparatorIndex(optionString, identifierString);
 
-        if (optionString.Contains(OptionValueSeparator))
+        if (optionIndex is > 0)
         {
-            optionIndex = optionString.IndexOf(OptionValueSeparator);
-        }
-        else
-        {
-            string message = GetMessage(MsgInvalidFormOfOption,
-                                        identifierString,
-                                        optionString);
-            Logger.Log(LogSeverity.Error, message);
-            return option;
-        }
+            string? optionName = GetOptionName(optionString, optionIndex, validator, identifierString);
 
-        if (optionIndex < 1)
-        {
-            string message = GetMessage(MsgOptionNameMustPrecedeEqualsSign,
-                                        identifierString);
-            Logger.Log(LogSeverity.Error, message);
-            return option;
+            if (optionName is not null)
+            {
+                string? optionValue = GetOptionValue(optionString, optionIndex, optionName, identifierString);
+
+                if (optionValue is not null)
+                {
+                    option.Name = optionName;
+                    option.Value = optionValue;
+                }
+            }
         }
 
+        return option;
+    }
+
+    /// <summary>
+    /// Gets the option name from the given option string.
+    /// </summary>
+    /// <param name="optionString">
+    /// The option string that is being parsed.
+    /// </param>
+    /// <param name="optionIndex">
+    /// The index of the first operation value separator character within the given option string.
+    /// </param>
+    /// <param name="validator">
+    /// The validator delegate used to validate the option name contained with the option string.
+    /// </param>
+    /// <param name="identifierString">
+    /// The identifier string used when formatting log messages.
+    /// </param>
+    /// <returns>
+    /// The option name if it is found to be valid; otherwise, <see langword="null"/>.
+    /// </returns>
+    private string? GetOptionName(string optionString, int optionIndex, OptionValidator validator, string identifierString)
+    {
         string optionName = optionString[..optionIndex].ToUpperInvariant();
 
         if (!validator(optionName))
@@ -106,9 +124,32 @@ internal class OptionParser : DependencyCheckerBase, IOptionParser
                                         identifierString,
                                         optionString);
             Logger.Log(LogSeverity.Error, message);
-            return option;
+            return null;
         }
 
+        return optionName;
+    }
+
+    /// <summary>
+    /// Gets the option value from the given option string.
+    /// </summary>
+    /// <param name="optionString">
+    /// The option string that is being parsed.
+    /// </param>
+    /// <param name="optionIndex">
+    /// The index of the first option value separator character within the given option string.
+    /// </param>
+    /// <param name="optionName">
+    /// The option name that was extracted from the given option string.
+    /// </param>
+    /// <param name="identifierString">
+    /// The identifier string used when formatting log messages.
+    /// </param>
+    /// <returns>
+    /// The option value if it is found to be valid; otherwise, <see langword="null"/>.
+    /// </returns>
+    private string? GetOptionValue(string optionString, int optionIndex, string optionName, string identifierString)
+    {
         optionIndex++;
 
         if (optionIndex == optionString.Length)
@@ -117,12 +158,48 @@ internal class OptionParser : DependencyCheckerBase, IOptionParser
                                         identifierString,
                                         optionName);
             Logger.Log(LogSeverity.Error, message);
-            return option;
+            return null;
         }
 
-        option.Name = optionName;
-        option.Value = optionString[optionIndex..];
+        return optionString[optionIndex..];
+    }
 
-        return option;
+    /// <summary>
+    /// Gets the index of the first occurrence of the option value separator character within the
+    /// given option string.
+    /// </summary>
+    /// <param name="optionString">
+    /// The option string that is being parsed.
+    /// </param>
+    /// <param name="identifierString">
+    /// The identifier string used when formatting log messages.
+    /// </param>
+    /// <returns>
+    /// The index position of the option value separator character, or -1 if it is not found or invalid.
+    /// </returns>
+    private int GetOptionValueSeparatorIndex(string optionString, string identifierString)
+    {
+        int optionIndex = NotFound;
+
+        if (optionString.Contains(OptionValueSeparator))
+        {
+            optionIndex = optionString.IndexOf(OptionValueSeparator);
+
+            if (optionIndex < 1)
+            {
+                string message = GetMessage(MsgOptionNameMustPrecedeEqualsSign,
+                                            identifierString);
+                Logger.Log(LogSeverity.Error, message);
+            }
+        }
+        else
+        {
+            string message = GetMessage(MsgInvalidFormOfOption,
+                                        identifierString,
+                                        optionString);
+            Logger.Log(LogSeverity.Error, message);
+        }
+
+        return optionIndex;
     }
 }
