@@ -649,6 +649,9 @@ public class TemplateParserTests : MoqUnitTestBase
             .SetupGet(x => x.TemplateFileName)
             .Returns(FileName)
             .Verifiable(Times.AtLeastOnce);
+        GetMock<ILocater>()
+            .SetupSet(x => x.CurrentLocationName = FileName)
+            .Verifiable(Times.Once);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message))
             .Verifiable(Times.Once);

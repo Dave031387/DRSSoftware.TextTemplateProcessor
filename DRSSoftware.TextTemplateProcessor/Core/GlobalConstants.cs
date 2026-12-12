@@ -114,6 +114,11 @@ internal static class GlobalConstants
     public const string InfoSeverity = "INFO:::::";
 
     /// <summary>
+    /// A string value that is inserted into some log messages to denote an invalid name has been detected.
+    /// </summary>
+    public const string InvalidName = "***INVALID***";
+
+    /// <summary>
     /// Used in a token to indicate that the first character of the token value should be converted
     /// to lowercase when it is inserted into the output text.
     /// </summary>
@@ -175,6 +180,11 @@ internal static class GlobalConstants
     /// header line in a text template file.
     /// </summary>
     public const char OptionValueSeparator = '=';
+
+    /// <summary>
+    /// A literal value that gets inserted into certain log messages pertaining to pad segments.
+    /// </summary>
+    public const string PadLiteral = " pad";
 
     /// <summary>
     /// The string that represents the Pad Segment Name option.
@@ -259,7 +269,7 @@ internal static class GlobalConstants
     /// <summary>
     /// The location name that is used when parsing a text template file.
     /// </summary>
-    public const string TemplateFileLocationName = "Template File Line";
+    public const string TemplateFileLocationName = "Template File";
 
     /// <summary>
     /// The string that represents an unknown or missing segment name.

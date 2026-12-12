@@ -166,6 +166,7 @@ internal class TemplateParser : DependencyCheckerBase, ITemplateParser
             Locater.LineNumber = 0;
             Logger.PushOperationType(OperationType.Parsing);
             TemplateFileService.ReadTemplateFile(filePath);
+            Locater.CurrentLocationName = TemplateFileService.TemplateFileName;
             string message = GetMessage(MsgStartingToParseFile, TemplateFileService.TemplateFileName);
             Logger.Log(LogSeverity.Information, message);
             ParseTemplateFile();

@@ -7,6 +7,12 @@
 internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
 {
     /// <summary>
+    /// A string literal value that is set to " pad" if a pad segment is being generated, or to an
+    /// empty string if the current segment is not a pad segment.
+    /// </summary>
+    private string _padLiteral = string.Empty;
+
+    /// <summary>
     /// Saves the current value of the ControlItem property while a pad segment is being generated.
     /// </summary>
     private ControlItem _saveControlItem = new();
@@ -48,7 +54,7 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// A reference to the token translator service.
     /// </param>
     internal SegmentGenerator(IGeneratedFileService generatedFileService,
-                                                    IIndentProcessor indentProcessor,
+                              IIndentProcessor indentProcessor,
                               ILocater locater,
                               ILogger logger,
                               ISegmentManager segmentManager,
@@ -163,7 +169,7 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
         try
         {
             Logger.PushOperationType(OperationType.Generating);
-            Generate(CurrentSegmentName, false, tokenNameValuePairs);
+            Generate(segmentName, false, tokenNameValuePairs);
         }
         catch (Exception ex)
         {
@@ -173,6 +179,26 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
         finally
         {
             Logger.PopOperationType();
+        }
+    }
+
+    /// <summary>
+    /// Resets the IsFirstTime flag for the given segment name. Or, if no segment name was given,
+    /// resets the IsFirstTime flags of all segments in the control item dictionary.
+    /// </summary>
+    /// <param name="segmentName">
+    /// The name of the segment that is to be reset. Or, <see langword="null"/> if all segments are
+    /// to be reset.
+    /// </param>
+    public void Reset(string? segmentName = null)
+    {
+        if (segmentName is null)
+        {
+            SegmentManager.ResetAllSegments();
+        }
+        else
+        {
+            SegmentManager.ResetSegment(segmentName);
         }
     }
 
@@ -209,22 +235,31 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </param>
     private void Generate(string segmentName, bool isPadSegment, Dictionary<string, string>? tokenNameValuePairs = null)
     {
-        string padLiteral = isPadSegment ? " pad" : string.Empty;
+        bool segmentGenerated = false;
+        string message;
+
+        _padLiteral = isPadSegment ? PadLiteral : string.Empty;
         CurrentSegmentName = segmentName ?? string.Empty;
         Locater.CurrentLocationName = CurrentSegmentName;
         Locater.LineNumber = 0;
 
         if (SegmentCanBeGenerated(segmentName))
         {
-            string message = GetMessage(MsgGeneratingSegment, CurrentSegmentName, padLiteral);
+            message = GetMessage(MsgGeneratingSegment, CurrentSegmentName, _padLiteral);
             Logger.Log(LogSeverity.Information, message);
 
             if (TrySetupGenerator(tokenNameValuePairs))
             {
                 GenerateSegment();
+                message = GetMessage(MsgSegmentHasBeenGenerated, CurrentSegmentName, _padLiteral);
+                Logger.Log(LogSeverity.Information, message);
+                segmentGenerated = true;
             }
+        }
 
-            message = GetMessage(MsgSegmentHasBeenGenerated, CurrentSegmentName, padLiteral);
+        if (!segmentGenerated)
+        {
+            message = GetMessage(MsgSegmentGenerationTerminated, CurrentSegmentName, _padLiteral);
             Logger.Log(LogSeverity.Information, message);
         }
     }
@@ -311,9 +346,10 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </summary>
     private void RestoreTabSize()
     {
-        if (ControlItem.TabSize is not 0)
+        if (_saveTabSize is not 0)
         {
             IndentProcessor.SetTabSize(_saveTabSize);
+            _saveTabSize = 0;
         }
     }
 
@@ -340,35 +376,32 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </returns>
     private bool SegmentCanBeGenerated(string? segmentName)
     {
+        string message;
+
         if (string.IsNullOrWhiteSpace(segmentName))
         {
-            string message = GetMessage(MsgSegmentNameIsNullOrWhitespace);
-            Logger.Log(LogSeverity.Error, message);
-            return false;
+            Locater.CurrentLocationName = InvalidName;
+            message = GetMessage(MsgSegmentNameIsNullOrWhitespace);
         }
-
-        if (SegmentManager.IsSegmentDictionaryEmpty)
+        else if (SegmentManager.IsSegmentDictionaryEmpty)
         {
-            string message = GetMessage(MsgAttemptToGenerateSegmentBeforeItWasLoaded, segmentName);
-            Logger.Log(LogSeverity.Error, message);
-            return false;
+            message = GetMessage(MsgAttemptToGenerateSegmentBeforeItWasLoaded, segmentName);
         }
-
-        if (!SegmentManager.ContainsSegment(segmentName))
+        else if (!SegmentManager.ContainsSegment(segmentName))
         {
-            string message = GetMessage(MsgUnknownSegmentName, segmentName);
-            Logger.Log(LogSeverity.Error, message);
-            return false;
+            message = GetMessage(MsgUnknownSegmentName, segmentName);
         }
-
-        if (SegmentManager.IsEmptySegment(segmentName))
+        else if (SegmentManager.IsEmptySegment(segmentName))
         {
-            string message = GetMessage(MsgSegmentHasNoTextLines, segmentName);
-            Logger.Log(LogSeverity.Error, message);
-            return false;
+            message = GetMessage(MsgSegmentHasNoTextLines, segmentName, _padLiteral);
+        }
+        else
+        {
+            return true;
         }
 
-        return true;
+        Logger.Log(LogSeverity.Error, message);
+        return false;
     }
 
     /// <summary>
@@ -388,6 +421,8 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
 
         if (controlItem is null)
         {
+            string message = GetMessage(MsgUnableToRetrieveControlItem, CurrentSegmentName, _padLiteral);
+            Logger.Log(LogSeverity.Error, message);
             return false;
         }
 

@@ -17,4 +17,14 @@ internal interface ISegmentGenerator
     /// belonging to the given segment.
     /// </param>
     void Generate(string segmentName, Dictionary<string, string>? tokenNameValuePairs = null);
+
+    /// <summary>
+    /// Resets the IsFirstTime flag for the given segment name. Or, if no segment name was given,
+    /// resets the IsFirstTime flags of all segments in the control item dictionary.
+    /// </summary>
+    /// <param name="segmentName">
+    /// The name of the segment that is to be reset. Or, <see langword="null"/> if all segments are
+    /// to be reset.
+    /// </param>
+    void Reset(string? segmentName = null);
 }

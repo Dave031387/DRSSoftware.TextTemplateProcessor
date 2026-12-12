@@ -91,10 +91,11 @@ internal static class MessageService
     internal const string MsgPathIsNotRooted = "Expected a rooted path, but found \"{0}\"";
     internal const string MsgProcessingSummary = "Processing summary:";
     internal const string MsgRootPathIsNull = "The root directory path must not be null.";
+    internal const string MsgSegmentGenerationTerminated = "The generation of{1} segment {0} has been terminated due to errors.";
     internal const string MsgSegmentHasBeenAdded = "Segment {0} has been added to the control dictionary.";
-    internal const string MsgSegmentHasBeenGenerated = "Generation of{1} segment {0} has been completed";
+    internal const string MsgSegmentHasBeenGenerated = "Generation of{1} segment {0} has completed successfully.";
     internal const string MsgSegmentHasBeenReset = "Segment {0} has been reset.";
-    internal const string MsgSegmentHasNoTextLines = "Unable to generate segment {0} because the segment has no valid text lines.";
+    internal const string MsgSegmentHasNoTextLines = "Unable to generate{1} segment {0} because the segment has no valid text lines.";
     internal const string MsgSegmentNameIsMissing = "The segment header must contain a valid segment name starting in column {0}. The segment will be ignored.";
     internal const string MsgSegmentNameIsNullOrWhitespace = "Segment generation failed because the segment name given was null, empty or whitespace.";
     internal const string MsgSegmentWillBeRemoved = "Segment {0} will be removed from the control dictionary.";
@@ -148,6 +149,7 @@ internal static class MessageService
     internal const string MsgUnableToResetGeneratedText = "Unable to reset the generated text buffer. Reason: {0}";
     internal const string MsgUnableToResetSegment = "Unable to reset segment {0}. Reason: {1}";
     internal const string MsgUnableToResetUnknownSegment = "Unable to reset segment {0} because of a null, empty or unknown segment name.";
+    internal const string MsgUnableToRetrieveControlItem = "Unable to retrieve the control item for{1} segment {0}.";
     internal const string MsgUnableToSetTemplateFilePath = "Unable to set the template file path \"{0}\". Reason: {1}";
     internal const string MsgUnableToWriteGeneratedTextToFile = "Unable to write generated text to file. Reason: {0}";
     internal const string MsgUnableToWriteToTextFile = "An unexpected exception occurred while attempting to write to text file: \"{0}\"";
