@@ -15,7 +15,7 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// <summary>
     /// Saves the current value of the ControlItem property while a pad segment is being generated.
     /// </summary>
-    private ControlItem _saveControlItem = new();
+    private ControlItem _saveControlItem = new(string.Empty, 0, 0, string.Empty);
 
     /// <summary>
     /// Saves the current segment name value while a pad segment is being generated.
@@ -66,7 +66,7 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
         Logger = NullDependencyCheck(logger, nameof(logger));
         SegmentManager = NullDependencyCheck(segmentManager, nameof(segmentManager));
         TokenTranslator = NullDependencyCheck(tokenTranslator, nameof(tokenTranslator));
-        ControlItem = new();
+        ControlItem = new(string.Empty, 0, 0, string.Empty);
         CurrentSegmentName = string.Empty;
         TextItems = [];
     }

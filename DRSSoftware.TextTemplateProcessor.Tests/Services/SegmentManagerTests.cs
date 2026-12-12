@@ -3,39 +3,25 @@
 [ExcludeFromCodeCoverage]
 public class SegmentManagerTests : MoqUnitTestBase
 {
+    private const string TestPadSegmentName1 = "padSegment1";
+    private const string TestPadSegmentName2 = "padSegment2";
+    private const string TestSegmentName1 = "segment1";
+    private const string TestSegmentName2 = "segment2";
+    private readonly ControlItem _testControlItem1 = new(TestSegmentName1, 0, 0, EmptyString);
+    private readonly ControlItem _testControlItem2 = new(TestSegmentName2, 0, 0, EmptyString);
+
     [Fact]
-    public void AddControlItemWhenMultipleLevelsOfPadSegmentsAreFound_ShouldAddControlItemLogErrorMessage()
+    public void AddControlItemWhenMultipleLevelsOfPadSegmentsAreFound_ShouldAddControlItemWithoutPadAndLogErrorMessage()
     {
         // Arrange
-        string segmentName = "segment1";
-        string padSegment1 = "padSegment1";
-        string padSegment2 = "padSegment2";
-        ControlItem controlItem1 = new()
-        {
-            SegmentName = padSegment1
-        };
-        ControlItem controlItem2 = new()
-        {
-            SegmentName = padSegment2,
-            PadSegment = padSegment1
-        };
-        ControlItem controlItem3 = new()
-        {
-            SegmentName = segmentName,
-            PadSegment = padSegment2,
-            FirstTimeIndent = 2,
-            TabSize = 3
-        };
-        ControlItem expected = new()
-        {
-            SegmentName = segmentName,
-            FirstTimeIndent = 2,
-            TabSize = 3
-        };
-        string message1 = GetMessage(MsgSegmentHasBeenAdded, padSegment1);
-        string message2 = GetMessage(MsgSegmentHasBeenAdded, padSegment2);
-        string message3 = GetMessage(MsgMultipleLevelsOfPadSegments, segmentName, padSegment2);
-        string message4 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        ControlItem controlItem1 = new(TestPadSegmentName1, 0, 0, EmptyString);
+        ControlItem controlItem2 = new(TestPadSegmentName2, 0, 0, TestPadSegmentName1);
+        ControlItem controlItem3 = new(TestSegmentName1, 3, 2, TestPadSegmentName2);
+        ControlItem expected = new(TestSegmentName1, 3, 2, EmptyString);
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, TestPadSegmentName1);
+        string message2 = GetMessage(MsgSegmentHasBeenAdded, TestPadSegmentName2);
+        string message3 = GetMessage(MsgMultipleLevelsOfPadSegments, TestSegmentName1, TestPadSegmentName2);
+        string message4 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message1))
             .Verifiable(Times.Once);
@@ -59,13 +45,13 @@ public class SegmentManagerTests : MoqUnitTestBase
         actual
             .Should()
             .BeTrue();
-        manager.ContainsSegment(segmentName)
+        manager.ContainsSegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.IsEmptySegment(segmentName)
+        manager.IsEmptySegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.GetControlItem(segmentName)
+        manager.GetControlItem(TestSegmentName1)
             .Should()
             .NotBeNull()
             .And
@@ -77,58 +63,41 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void AddControlItemWhenNoErrors_ShouldAddControlItemAndReturnTrue()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem = new()
-        {
-            SegmentName = segmentName
-        };
-        string message = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message))
             .Verifiable(Times.Once);
         SegmentManager manager = GetSegmentManager();
 
         // Act
-        bool actual = manager.AddControlItem(controlItem);
+        bool actual = manager.AddControlItem(_testControlItem1);
 
         // Assert
         actual
             .Should()
             .BeTrue();
-        manager.ContainsSegment(segmentName)
+        manager.ContainsSegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.IsEmptySegment(segmentName)
+        manager.IsEmptySegment(TestSegmentName1)
             .Should()
             .BeTrue();
         VerifyMocks();
     }
 
     [Fact]
-    public void AddControlItemWhenPadSegmentHasFirstTimeIndent_ShouldAddControlItemAndLogWarningMessage()
+    public void AddControlItemWhenPadSegmentHasFirstTimeIndent_ShouldAddControlItemWithoutFirstTimeIndentAndLogWarningMessage()
     {
         // Arrange
-        string segmentName = "segment1";
-        string padSegment = "padSegment";
-        ControlItem controlItem1 = new()
+        ControlItem controlItem1 = new(TestPadSegmentName1, 3, 2, EmptyString);
+        ControlItem controlItem2 = _testControlItem1 with
         {
-            SegmentName = padSegment,
-            FirstTimeIndent = 2,
-            TabSize = 3
+            PadSegment = TestPadSegmentName1
         };
-        ControlItem controlItem2 = new()
-        {
-            SegmentName = segmentName,
-            PadSegment = padSegment
-        };
-        ControlItem expected = new()
-        {
-            SegmentName = padSegment,
-            TabSize = 3
-        };
-        string message1 = GetMessage(MsgSegmentHasBeenAdded, padSegment);
-        string message2 = GetMessage(MsgFirstTimeIndentOnPadSegment, padSegment);
-        string message3 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        ControlItem expected = new(TestPadSegmentName1, 3, 0, EmptyString);
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, TestPadSegmentName1);
+        string message2 = GetMessage(MsgFirstTimeIndentOnPadSegment, TestPadSegmentName1);
+        string message3 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message1))
             .Verifiable(Times.Once);
@@ -148,16 +117,16 @@ public class SegmentManagerTests : MoqUnitTestBase
         actual
             .Should()
             .BeTrue();
-        manager.ContainsSegment(segmentName)
+        manager.ContainsSegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.IsEmptySegment(segmentName)
+        manager.IsEmptySegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.ContainsSegment(padSegment)
+        manager.ContainsSegment(TestPadSegmentName1)
             .Should()
             .BeTrue();
-        manager.GetControlItem(padSegment)
+        manager.GetControlItem(TestPadSegmentName1)
             .Should()
             .NotBeNull()
             .And
@@ -169,24 +138,11 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void AddControlItemWhenPadSegmentIsDefinedEarlier_ShouldAddControlItemAndReturnTrue()
     {
         // Arrange
-        string segmentName = "segment1";
-        string padSegment = "padSegment";
-        ControlItem controlItem1 = new()
-        {
-            SegmentName = padSegment
-        };
-        ControlItem controlItem2 = new()
-        {
-            SegmentName = segmentName,
-            PadSegment = padSegment
-        };
-        ControlItem expected = new()
-        {
-            SegmentName = segmentName,
-            PadSegment = padSegment
-        };
-        string message1 = GetMessage(MsgSegmentHasBeenAdded, padSegment);
-        string message2 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        ControlItem controlItem1 = new(TestPadSegmentName1, 0, 0, EmptyString);
+        ControlItem controlItem2 = new(TestSegmentName1, 0, 0, TestPadSegmentName1);
+        ControlItem expected = new(TestSegmentName1, 0, 0, TestPadSegmentName1);
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, TestPadSegmentName1);
+        string message2 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message1))
             .Verifiable(Times.Once);
@@ -203,13 +159,13 @@ public class SegmentManagerTests : MoqUnitTestBase
         actual
             .Should()
             .BeTrue();
-        manager.ContainsSegment(segmentName)
+        manager.ContainsSegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.IsEmptySegment(segmentName)
+        manager.IsEmptySegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.GetControlItem(segmentName)
+        manager.GetControlItem(TestSegmentName1)
             .Should()
             .NotBeNull()
             .And
@@ -221,20 +177,15 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void AddControlItemWhenPadSegmentNotDefinedEarlier_ShouldLogErrorAndChangePadSegmentToEmptyString()
     {
         // Arrange
-        string segmentName = "segment1";
-        string padSegment = "padSegment";
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
-            SegmentName = segmentName,
-            PadSegment = padSegment
+            PadSegment = TestPadSegmentName1
         };
-        ControlItem expected = new()
+        ControlItem expected = _testControlItem1 with
         {
-            SegmentName = segmentName,
-            PadSegment = EmptyString
         };
-        string message1 = GetMessage(MsgPadSegmentMustBeDefinedEarlier, segmentName, padSegment);
-        string message2 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message1 = GetMessage(MsgPadSegmentMustBeDefinedEarlier, TestSegmentName1, TestPadSegmentName1);
+        string message2 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message1))
             .Verifiable(Times.Once);
@@ -250,13 +201,13 @@ public class SegmentManagerTests : MoqUnitTestBase
         actual
             .Should()
             .BeTrue();
-        manager.ContainsSegment(segmentName)
+        manager.ContainsSegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.IsEmptySegment(segmentName)
+        manager.IsEmptySegment(TestSegmentName1)
             .Should()
             .BeTrue();
-        manager.GetControlItem(segmentName)
+        manager.GetControlItem(TestSegmentName1)
             .Should()
             .NotBeNull()
             .And
@@ -268,18 +219,15 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void AddControlItemWhenSegmentAlreadyExists_ShouldLogErrorMessageAndReturnFalse()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem1 = new()
+        ControlItem controlItem1 = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
-        ControlItem controlItem2 = new()
+        ControlItem controlItem2 = _testControlItem1 with
         {
-            SegmentName = segmentName,
             FirstTimeIndent = 2
         };
-        string message1 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
-        string message2 = GetMessage(MsgAttemptToAddDuplicateSegmentName, segmentName);
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
+        string message2 = GetMessage(MsgAttemptToAddDuplicateSegmentName, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message1))
             .Verifiable(Times.Once);
@@ -296,6 +244,9 @@ public class SegmentManagerTests : MoqUnitTestBase
         actual
             .Should()
             .BeFalse();
+        manager.GetControlItem(TestSegmentName1)
+            .Should()
+            .Be(controlItem1);
         VerifyMocks();
     }
 
@@ -305,7 +256,7 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void AddControlItemWhenSegmentNameIsEmptyOrWhitespace_ShouldLogErrorMessageAndReturnFalse(string segmentName)
     {
         // Arrange
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
             SegmentName = segmentName
         };
@@ -324,6 +275,9 @@ public class SegmentManagerTests : MoqUnitTestBase
         actual
             .Should()
             .BeFalse();
+        manager.IsSegmentDictionaryEmpty
+            .Should()
+            .BeTrue();
         VerifyMocks();
     }
 
@@ -332,7 +286,7 @@ public class SegmentManagerTests : MoqUnitTestBase
     {
         // Arrange
         string segmentName = null!;
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
             SegmentName = segmentName
         };
@@ -351,6 +305,9 @@ public class SegmentManagerTests : MoqUnitTestBase
         actual
             .Should()
             .BeFalse();
+        manager.IsSegmentDictionaryEmpty
+            .Should()
+            .BeTrue();
         VerifyMocks();
     }
 
@@ -358,13 +315,11 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void AddTextItemWhenSegmentIsDefined_ShouldAddTextItemAndReturnTrue()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
         TextItem textItem = new(2, false, true, "text");
-        string message = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message))
             .Verifiable(Times.Once);
@@ -372,13 +327,13 @@ public class SegmentManagerTests : MoqUnitTestBase
         _ = manager.AddControlItem(controlItem);
 
         // Act
-        bool actual = manager.AddTextItem(segmentName, textItem);
+        bool actual = manager.AddTextItem(TestSegmentName1, textItem);
 
         // Assert
         actual
             .Should()
             .BeTrue();
-        manager.IsEmptySegment(segmentName)
+        manager.IsEmptySegment(TestSegmentName1)
             .Should()
             .BeFalse();
         VerifyMocks();
@@ -437,22 +392,21 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void AddTextItemWhenSegmentNotDefined_ShouldLogErrorMessageAndReturnFalse()
     {
         // Arrange
-        string segmentName = "segment1";
         TextItem textItem = new(0, true, false, "text");
-        string message = GetMessage(MsgAttemptToAddTextItemForNonExistingSegment, segmentName);
+        string message = GetMessage(MsgAttemptToAddTextItemForNonExistingSegment, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
         SegmentManager manager = GetSegmentManager();
 
         // Act
-        bool actual = manager.AddTextItem(segmentName, textItem);
+        bool actual = manager.AddTextItem(TestSegmentName1, textItem);
 
         // Assert
         actual
             .Should()
             .BeFalse();
-        manager.ContainsSegment(segmentName)
+        manager.ContainsSegment(TestSegmentName1)
             .Should()
             .BeFalse();
         VerifyMocks();
@@ -462,19 +416,17 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void AddTextItemWhenTextIsNull_ShouldLogErrorMessageAndRemoveSegmentFromDictionaryAndReturnFalse()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
         TextItem textItem1 = new(3, true, true, "text");
         TextItem textItem2 = new(0, true, false, null!);
-        string message1 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         string message2 = GetMessage(MsgUnableToAddTextItemForSegment,
-                                     segmentName,
+                                     TestSegmentName1,
                                      MsgTextItemTextIsNull);
-        string message3 = GetMessage(MsgSegmentWillBeRemoved, segmentName);
-        string message4 = GetMessage(MsgAttemptToRetrieveTextItemsForNonExistingSegment, segmentName);
+        string message3 = GetMessage(MsgSegmentWillBeRemoved, TestSegmentName1);
+        string message4 = GetMessage(MsgAttemptToRetrieveTextItemsForNonExistingSegment, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message1))
             .Verifiable(Times.Once);
@@ -489,17 +441,17 @@ public class SegmentManagerTests : MoqUnitTestBase
             .Verifiable(Times.Once);
         SegmentManager manager = GetSegmentManager();
         _ = manager.AddControlItem(controlItem);
-        _ = manager.AddTextItem(segmentName, textItem1);
+        _ = manager.AddTextItem(TestSegmentName1, textItem1);
 
         // Act
-        bool actual = manager.AddTextItem(segmentName, textItem2);
-        IEnumerable<TextItem> textItems = manager.GetTextItems(segmentName);
+        bool actual = manager.AddTextItem(TestSegmentName1, textItem2);
+        IEnumerable<TextItem> textItems = manager.GetTextItems(TestSegmentName1);
 
         // Assert
         actual
             .Should()
             .BeFalse();
-        manager.ContainsSegment(segmentName)
+        manager.ContainsSegment(TestSegmentName1)
             .Should()
             .BeFalse();
         textItems
@@ -512,12 +464,10 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void ContainsSegmentWhenSegmentNameExistsInDictionary_ShouldReturnTrue()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
-        string message = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message))
             .Verifiable(Times.Once);
@@ -525,7 +475,7 @@ public class SegmentManagerTests : MoqUnitTestBase
         _ = manager.AddControlItem(controlItem);
 
         // Act
-        bool actual = manager.ContainsSegment(segmentName);
+        bool actual = manager.ContainsSegment(TestSegmentName1);
 
         // Assert
         actual
@@ -537,7 +487,7 @@ public class SegmentManagerTests : MoqUnitTestBase
     [Theory]
     [InlineData(EmptyString)]
     [InlineData(Whitespace)]
-    [InlineData("segment1")]
+    [InlineData(TestSegmentName1)]
     public void ContainsSegmentWhenSegmentNameIsEmptyWhitespaceOrNotFound_ShouldReturnFalse(string segmentName)
     {
         // Arrange
@@ -598,16 +548,13 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void GetControlItemWhenSegmentNameExists_ShouldReturnControlItem()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem newControlItem = new()
+        ControlItem newControlItem = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
-        ControlItem expected = new()
+        ControlItem expected = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
-        string message = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message))
             .Verifiable(Times.Once);
@@ -615,7 +562,7 @@ public class SegmentManagerTests : MoqUnitTestBase
         _ = manager.AddControlItem(newControlItem);
 
         // Act
-        ControlItem? actual = manager.GetControlItem(segmentName);
+        ControlItem? actual = manager.GetControlItem(TestSegmentName1);
 
         // Assert
         actual
@@ -673,15 +620,14 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void GetControlItemWhenSegmentNameNotFound_ShouldLogErrorMessageAndReturnNull()
     {
         // Arrange
-        string segmentName = "segment1";
-        string message = GetMessage(MsgAttemptToRetrieveControlItemForNonExistingSegment, segmentName);
+        string message = GetMessage(MsgAttemptToRetrieveControlItemForNonExistingSegment, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
         SegmentManager manager = GetSegmentManager();
 
         // Act
-        ControlItem? controlItem = manager.GetControlItem(segmentName);
+        ControlItem? controlItem = manager.GetControlItem(TestSegmentName1);
 
         // Assert
         controlItem
@@ -694,15 +640,14 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void GetTextItemsWhenSegmentDoesNotExist_ShouldLogErrorMessageAndReturnEmptyCollection()
     {
         // Arrange
-        string segmentName = "segment1";
-        string message = GetMessage(MsgAttemptToRetrieveTextItemsForNonExistingSegment, segmentName);
+        string message = GetMessage(MsgAttemptToRetrieveTextItemsForNonExistingSegment, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, message))
             .Verifiable(Times.Once);
         SegmentManager manager = GetSegmentManager();
 
         // Act
-        IEnumerable<TextItem> actual = manager.GetTextItems(segmentName);
+        IEnumerable<TextItem> actual = manager.GetTextItems(TestSegmentName1);
 
         // Assert
         actual
@@ -715,25 +660,23 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void GetTextItemsWhenSegmentExists_ShouldReturnTextItems()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
         TextItem textItem1 = new(0, true, false, "text1");
         TextItem textItem2 = new(1, true, false, "text2");
         List<TextItem> expected = [textItem1, textItem2];
-        string message = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message))
             .Verifiable(Times.Once);
         SegmentManager manager = GetSegmentManager();
         _ = manager.AddControlItem(controlItem);
-        _ = manager.AddTextItem(segmentName, textItem1);
-        _ = manager.AddTextItem(segmentName, textItem2);
+        _ = manager.AddTextItem(TestSegmentName1, textItem1);
+        _ = manager.AddTextItem(TestSegmentName1, textItem2);
 
         // Act
-        IEnumerable<TextItem> actual = manager.GetTextItems(segmentName);
+        IEnumerable<TextItem> actual = manager.GetTextItems(TestSegmentName1);
 
         // Assert
         actual
@@ -769,22 +712,18 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void Initialize_ShouldClearAllSegmentsFromTheControlItemsAndTextItemsDictionaries()
     {
         // Arrange
-        string segmentName1 = "segment1";
-        string segmentName2 = "segment2";
-        ControlItem controlItem1 = new()
+        ControlItem controlItem1 = _testControlItem1 with
         {
-            SegmentName = segmentName1
         };
-        ControlItem controlItem2 = new()
+        ControlItem controlItem2 = _testControlItem2 with
         {
-            SegmentName = segmentName2
         };
         TextItem textItem1 = new(6, false, false, "text1");
         TextItem textItem2 = new(4, true, false, "text2");
-        string message1 = GetMessage(MsgSegmentHasBeenAdded, segmentName1);
-        string message2 = GetMessage(MsgSegmentHasBeenAdded, segmentName2);
-        string message3 = GetMessage(MsgAttemptToRetrieveTextItemsForNonExistingSegment, segmentName1);
-        string message4 = GetMessage(MsgAttemptToRetrieveTextItemsForNonExistingSegment, segmentName2);
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
+        string message2 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName2);
+        string message3 = GetMessage(MsgAttemptToRetrieveTextItemsForNonExistingSegment, TestSegmentName1);
+        string message4 = GetMessage(MsgAttemptToRetrieveTextItemsForNonExistingSegment, TestSegmentName2);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message1))
             .Verifiable(Times.Once);
@@ -800,19 +739,19 @@ public class SegmentManagerTests : MoqUnitTestBase
         SegmentManager manager = GetSegmentManager();
         _ = manager.AddControlItem(controlItem1);
         _ = manager.AddControlItem(controlItem2);
-        _ = manager.AddTextItem(segmentName1, textItem1);
-        _ = manager.AddTextItem(segmentName2, textItem2);
+        _ = manager.AddTextItem(TestSegmentName1, textItem1);
+        _ = manager.AddTextItem(TestSegmentName2, textItem2);
 
         // Act
         manager.Initialize();
-        IEnumerable<TextItem> textItems1 = manager.GetTextItems(segmentName1);
-        IEnumerable<TextItem> textItems2 = manager.GetTextItems(segmentName2);
+        IEnumerable<TextItem> textItems1 = manager.GetTextItems(TestSegmentName1);
+        IEnumerable<TextItem> textItems2 = manager.GetTextItems(TestSegmentName2);
 
         // Assert
-        manager.ContainsSegment(segmentName1)
+        manager.ContainsSegment(TestSegmentName1)
             .Should()
             .BeFalse();
-        manager.ContainsSegment(segmentName2)
+        manager.ContainsSegment(TestSegmentName2)
             .Should()
             .BeFalse();
         textItems1
@@ -828,12 +767,10 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void IsEmptySegmentWhenSegmentHasNoTextItems_ShouldReturnTrue()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
-        string message = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message))
             .Verifiable(Times.Once);
@@ -841,7 +778,7 @@ public class SegmentManagerTests : MoqUnitTestBase
         _ = manager.AddControlItem(controlItem);
 
         // Act
-        bool actual = manager.IsEmptySegment(segmentName);
+        bool actual = manager.IsEmptySegment(TestSegmentName1);
 
         // Assert
         actual
@@ -854,22 +791,20 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void IsEmptySegmentWhenSegmentHasTextItems_ShouldReturnFalse()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
-            SegmentName = segmentName
         };
         TextItem textItem = new(-1, true, false, "text");
-        string message = GetMessage(MsgSegmentHasBeenAdded, segmentName);
+        string message = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message))
             .Verifiable(Times.Once);
         SegmentManager manager = GetSegmentManager();
         _ = manager.AddControlItem(controlItem);
-        _ = manager.AddTextItem(segmentName, textItem);
+        _ = manager.AddTextItem(TestSegmentName1, textItem);
 
         // Act
-        bool actual = manager.IsEmptySegment(segmentName);
+        bool actual = manager.IsEmptySegment(TestSegmentName1);
 
         // Assert
         actual
@@ -882,11 +817,10 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void IsEmptySegmentWhenSegmentIsNotDefined_ShouldReturnTrue()
     {
         // Arrange
-        string segmentName = "segment1";
         SegmentManager manager = GetSegmentManager();
 
         // Act
-        bool actual = manager.IsEmptySegment(segmentName);
+        bool actual = manager.IsEmptySegment(TestSegmentName1);
 
         // Assert
         actual
@@ -930,20 +864,16 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void ResetAllSegmentsWhenSegmentsAreDefined_ShouldResetAllSegmentsAndLogMessage()
     {
         // Arrange
-        string segmentName1 = "segment1";
-        string segmentName2 = "segment2";
-        ControlItem controlItem1 = new()
+        ControlItem controlItem1 = _testControlItem1 with
         {
-            SegmentName = segmentName1,
             IsFirstTime = false
         };
-        ControlItem controlItem2 = new()
+        ControlItem controlItem2 = _testControlItem2 with
         {
-            SegmentName = segmentName2,
             IsFirstTime = false
         };
-        string message1 = GetMessage(MsgSegmentHasBeenAdded, segmentName1);
-        string message2 = GetMessage(MsgSegmentHasBeenAdded, segmentName2);
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
+        string message2 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName2);
         string message3 = GetMessage(MsgAllSegmentsHaveBeenReset);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message1))
@@ -962,10 +892,10 @@ public class SegmentManagerTests : MoqUnitTestBase
         manager.ResetAllSegments();
 
         // Assert
-        manager.GetControlItem(segmentName1)!.IsFirstTime
+        manager.GetControlItem(TestSegmentName1)!.IsFirstTime
             .Should()
             .BeTrue();
-        manager.GetControlItem(segmentName2)!.IsFirstTime
+        manager.GetControlItem(TestSegmentName2)!.IsFirstTime
             .Should()
             .BeTrue();
         VerifyMocks();
@@ -975,15 +905,14 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void ResetSegmentWhenSegmentDoesNotExist_ShouldLogErrorMessage()
     {
         // Arrange
-        string segmentName = "segment1";
-        string message = GetMessage(MsgAttemptToResetNonExistingSegment, segmentName);
+        string message = GetMessage(MsgAttemptToResetNonExistingSegment, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Error, OperationType.Reset, message))
             .Verifiable(Times.Once);
         SegmentManager manager = GetSegmentManager();
 
         // Act
-        manager.ResetSegment(segmentName);
+        manager.ResetSegment(TestSegmentName1);
 
         // Assert
         VerifyMocks();
@@ -993,14 +922,12 @@ public class SegmentManagerTests : MoqUnitTestBase
     public void ResetSegmentWhenSegmentExists_ShouldResetSegmentAndLogMessage()
     {
         // Arrange
-        string segmentName = "segment1";
-        ControlItem controlItem = new()
+        ControlItem controlItem = _testControlItem1 with
         {
-            SegmentName = segmentName,
             IsFirstTime = false
         };
-        string message1 = GetMessage(MsgSegmentHasBeenAdded, segmentName);
-        string message2 = GetMessage(MsgSegmentHasBeenReset, segmentName);
+        string message1 = GetMessage(MsgSegmentHasBeenAdded, TestSegmentName1);
+        string message2 = GetMessage(MsgSegmentHasBeenReset, TestSegmentName1);
         GetMock<ILogger>()
             .Setup(x => x.Log(LogSeverity.Information, message1))
             .Verifiable(Times.Once);
@@ -1011,10 +938,10 @@ public class SegmentManagerTests : MoqUnitTestBase
         _ = manager.AddControlItem(controlItem);
 
         // Act
-        manager.ResetSegment(segmentName);
+        manager.ResetSegment(TestSegmentName1);
 
         // Assert
-        manager.GetControlItem(segmentName)!.IsFirstTime
+        manager.GetControlItem(TestSegmentName1)!.IsFirstTime
             .Should()
             .BeTrue();
         VerifyMocks();

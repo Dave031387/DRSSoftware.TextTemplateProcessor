@@ -85,14 +85,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         SegmentHeaderOption firstTimeIndentOption = (FirstTimeIndentOption, stringValue);
         SegmentHeaderOption padSegmentNameOption = (PadSegmentNameOption, padSegment);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption, padSegmentNameOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = intValue,
-            IsFirstTime = true,
-            PadSegment = padSegment,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, intValue, padSegment);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, FirstTimeIndentOption, stringValue, true);
         GetMock<IIndentProcessor>()
@@ -119,14 +112,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string segmentName = "ABC123";
         SegmentHeaderOption padSegmentNameOption = (PadSegmentNameOption, segmentName);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, padSegmentNameOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, EmptyString);
         string expectedMessage = GetMessage(MsgPadSegmentNameSameAsSegmentName, segmentName);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, PadSegmentNameOption, segmentName, true);
@@ -151,14 +137,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         // Arrange
         string invalidSegmentName = "123ABC";
         string segmentHeaderLine = SetupOptionParserGet(invalidSegmentName);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = UnknownSegmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(UnknownSegmentName, 0, 0, EmptyString);
         string expectedMessage = string.Format(MsgInvalidSegmentName,
                                                invalidSegmentName);
         SetupControlItemBuilderMock(expected);
@@ -184,14 +163,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
     {
         // Arrange
         string[] optionStrings = [];
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = UnknownSegmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(UnknownSegmentName, 0, 0, EmptyString);
         string expectedMessage = GetMessage(MsgSegmentNameIsMissing, SegmentNameStartColumn);
         GetMock<IOptionParser>()
             .Setup(x => x.GetOptionStrings(segmentHeaderLine))
@@ -219,14 +191,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         // Arrange
         string segmentName = "ABC123";
         string segmentHeaderLine = SetupOptionParserGet(segmentName);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, EmptyString);
         SetupControlItemBuilderMock(expected);
         SegmentHeaderParser parser = GetSegmentHeaderParser();
 
@@ -249,14 +214,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string stringValue = intValue.ToString();
         SegmentHeaderOption firstTimeIndentOption = (FirstTimeIndentOption, stringValue);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, EmptyString);
         string expectedMessage = GetMessage(MsgFirstTimeIndentSetToZero, segmentName);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, FirstTimeIndentOption, stringValue, true);
@@ -288,14 +246,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string stringValue = intValue.ToString();
         SegmentHeaderOption firstTimeIndentOption = (FirstTimeIndentOption, stringValue);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, EmptyString);
         string expectedMessage = GetMessage(MsgFirstTimeIndentIsInvalid, segmentName, stringValue, MinIndentValue, MaxIndentValue);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, FirstTimeIndentOption, stringValue, true);
@@ -327,14 +278,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string optionValue = "value";
         SegmentHeaderOption invalidOption = (optionName, optionValue);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, invalidOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, EmptyString);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, optionName, optionValue);
         SegmentHeaderParser parser = GetSegmentHeaderParser();
@@ -357,14 +301,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string invalidPadSegmentName = "_wrong";
         SegmentHeaderOption padSegmentNameOption = (PadSegmentNameOption, invalidPadSegmentName);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, padSegmentNameOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, EmptyString);
         string expectedMessage = GetMessage(MsgInvalidPadSegmentName, segmentName, invalidPadSegmentName);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, PadSegmentNameOption, invalidPadSegmentName, true);
@@ -392,14 +329,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string stringValue = intValue.ToString();
         SegmentHeaderOption tabSizeOption = (TabSizeOption, stringValue);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, tabSizeOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, EmptyString);
         string expectedMessage = GetMessage(MsgInvalidSegmentHeaderTabSizeOption, segmentName, stringValue);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, TabSizeOption, stringValue, true);
@@ -434,14 +364,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         SegmentHeaderOption firstTimeIndentOption1 = (FirstTimeIndentOption, stringValue1);
         SegmentHeaderOption firstTimeIndentOption2 = (FirstTimeIndentOption, stringValue2);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption1, firstTimeIndentOption2);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = firstValue,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, firstValue, EmptyString);
         string expectedMessage = GetMessage(MsgFoundDuplicateSegmentHeaderOption, segmentName, FirstTimeIndentOption);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, FirstTimeIndentOption, stringValue1, true);
@@ -475,14 +398,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         SegmentHeaderOption padSegmentNameOption1 = (PadSegmentNameOption, firstValue);
         SegmentHeaderOption padSegmentNameOption2 = (PadSegmentNameOption, secondValue);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, padSegmentNameOption1, padSegmentNameOption2);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = firstValue,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, firstValue);
         string expectedMessage = GetMessage(MsgFoundDuplicateSegmentHeaderOption, segmentName, PadSegmentNameOption);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, PadSegmentNameOption, firstValue, true);
@@ -514,14 +430,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         SegmentHeaderOption tabSizeOption1 = (TabSizeOption, stringValue1);
         SegmentHeaderOption tabSizeOption2 = (TabSizeOption, stringValue2);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, tabSizeOption1, tabSizeOption2);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = firstValue
-        };
+        ControlItem expected = new(segmentName, firstValue, 0, EmptyString);
         string expectedMessage = GetMessage(MsgFoundDuplicateSegmentHeaderOption, segmentName, TabSizeOption);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, TabSizeOption, stringValue1, true);
@@ -554,14 +463,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string stringValue = intValue.ToString();
         SegmentHeaderOption firstTimeIndentOption = (FirstTimeIndentOption, stringValue);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, firstTimeIndentOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = intValue,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, intValue, EmptyString);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, FirstTimeIndentOption, stringValue, true);
         GetMock<IIndentProcessor>()
@@ -588,14 +490,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string validPadSegmentName = "valid_pad_segment";
         SegmentHeaderOption padSegmentNameOption = (PadSegmentNameOption, validPadSegmentName);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, padSegmentNameOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = validPadSegmentName,
-            SegmentName = segmentName,
-            TabSize = 0
-        };
+        ControlItem expected = new(segmentName, 0, 0, validPadSegmentName);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, PadSegmentNameOption, validPadSegmentName, true);
         SegmentHeaderParser parser = GetSegmentHeaderParser();
@@ -619,14 +514,7 @@ public class SegmentHeaderParserTests : MoqUnitTestBase
         string stringValue = intValue.ToString();
         SegmentHeaderOption tabSizeOption = (TabSizeOption, stringValue);
         string segmentHeaderLine = SetupOptionParserGet(segmentName, tabSizeOption);
-        ControlItem expected = new()
-        {
-            FirstTimeIndent = 0,
-            IsFirstTime = true,
-            PadSegment = EmptyString,
-            SegmentName = segmentName,
-            TabSize = intValue
-        };
+        ControlItem expected = new(segmentName, intValue, 0, EmptyString);
         SetupControlItemBuilderMock(expected);
         SetupOptionParserParse(segmentName, TabSizeOption, stringValue, true);
         GetMock<IIndentProcessor>()

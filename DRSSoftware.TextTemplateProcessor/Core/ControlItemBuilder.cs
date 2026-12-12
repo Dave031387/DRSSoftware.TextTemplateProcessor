@@ -62,17 +62,7 @@ internal class ControlItemBuilder : IControlItemBuilder
     /// <returns>
     /// A new instance of the <see cref="ControlItem" /> class with the values from this builder.
     /// </returns>
-    public ControlItem Build()
-    {
-        return new ControlItem
-        {
-            FirstTimeIndent = FirstTimeIndent,
-            PadSegment = PadSegment,
-            SegmentName = SegmentName,
-            TabSize = TabSize,
-            IsFirstTime = true
-        };
-    }
+    public ControlItem Build() => new(SegmentName, TabSize, FirstTimeIndent, PadSegment);
 
     /// <summary>
     /// Initializes this <see cref="ControlItemBuilder" /> instance.

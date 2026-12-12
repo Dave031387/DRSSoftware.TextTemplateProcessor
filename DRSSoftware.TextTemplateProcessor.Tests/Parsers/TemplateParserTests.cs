@@ -677,10 +677,7 @@ public class TemplateParserTests : MoqUnitTestBase
                                          bool lastSegmentIsEmpty = false)
     {
         string returnedSegmentName = isValid ? segmentName : UnknownSegmentName;
-        ControlItem controlItem = new()
-        {
-            SegmentName = returnedSegmentName
-        };
+        ControlItem controlItem = new(returnedSegmentName, 0, 0, EmptyString);
 
         if (lastSegmentIsEmpty)
         {

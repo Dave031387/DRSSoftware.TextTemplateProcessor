@@ -383,10 +383,9 @@ internal class SegmentManager : DependencyCheckerBase, ISegmentManager
                 {
                     message = GetMessage(MsgFirstTimeIndentOnPadSegment, padSegmentName);
                     Logger.Log(LogSeverity.Warning, message);
-                    ControlItem newPadControlItem = new()
+                    ControlItem newPadControlItem = padControlItem with
                     {
-                        SegmentName = padSegmentName,
-                        TabSize = padControlItem.TabSize
+                        FirstTimeIndent = 0
                     };
 
                     _ = _controlItems.Remove(padSegmentName);
@@ -406,11 +405,9 @@ internal class SegmentManager : DependencyCheckerBase, ISegmentManager
         }
 
         Logger.Log(LogSeverity.Error, message);
-        return new()
+        return controlItem with
         {
-            SegmentName = controlItem.SegmentName,
-            FirstTimeIndent = controlItem.FirstTimeIndent,
-            TabSize = controlItem.TabSize
+            PadSegment = string.Empty
         };
     }
 }
