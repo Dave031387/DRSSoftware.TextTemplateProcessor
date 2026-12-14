@@ -7,30 +7,16 @@
 internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
 {
     /// <summary>
+    /// Stack used to save the current state of this <see cref="SegmentGenerator"/> object while a
+    /// pad segment is being generated.
+    /// </summary>
+    private static readonly Stack<SegmentGeneratorState> _segmentGeneratorStates = [];
+
+    /// <summary>
     /// A string literal value that is set to " pad" if a pad segment is being generated, or to an
     /// empty string if the current segment is not a pad segment.
     /// </summary>
     private string _padLiteral = string.Empty;
-
-    /// <summary>
-    /// Saves the current value of the ControlItem property while a pad segment is being generated.
-    /// </summary>
-    private ControlItem _saveControlItem = new(string.Empty, 0, 0, string.Empty);
-
-    /// <summary>
-    /// Saves the current segment name value while a pad segment is being generated.
-    /// </summary>
-    private string _saveSegmentName = string.Empty;
-
-    /// <summary>
-    /// Saves the current tab size value while a given segment is being generated.
-    /// </summary>
-    private int _saveTabSize;
-
-    /// <summary>
-    /// Saves the current text item list while a pad segment is being generated.
-    /// </summary>
-    private IEnumerable<TextItem> _saveTextItems = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SegmentGenerator"/> class.
@@ -213,10 +199,9 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     {
         int tabSize = ControlItem.TabSize;
 
-        if (tabSize is not 0 && tabSize != IndentProcessor.TabSize)
+        if (tabSize is not 0)
         {
-            _saveTabSize = IndentProcessor.TabSize;
-            IndentProcessor.SetTabSize(tabSize);
+            IndentProcessor.PushTabSize(tabSize);
         }
     }
 
@@ -269,11 +254,23 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </summary>
     private void GeneratePadSegment()
     {
-        if (!string.IsNullOrEmpty(ControlItem.PadSegment))
+        if (ControlItem.ShouldGeneratePadSegment)
         {
             SaveCurrentState();
-            Generate(ControlItem.PadSegment, true);
-            RestoreCurrentState();
+
+            try
+            {
+                Generate(ControlItem.PadSegment, true);
+            }
+            catch (Exception ex)
+            {
+                string message = GetMessage(MsgExceptionThrownWhenGeneratingSegment, CurrentSegmentName, PadLiteral, ex.Message);
+                Logger.Log(LogSeverity.Error, message);
+            }
+            finally
+            {
+                RestoreCurrentState();
+            }
         }
     }
 
@@ -282,10 +279,22 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </summary>
     private void GenerateSegment()
     {
-        GeneratePadSegment();
         AdjustTabSize();
-        GenerateTextLines();
-        RestoreTabSize();
+
+        try
+        {
+            GeneratePadSegment();
+            GenerateTextLines();
+        }
+        catch (Exception ex)
+        {
+            string message = GetMessage(MsgExceptionThrownWhenGeneratingSegment, CurrentSegmentName, _padLiteral, ex.Message);
+            Logger.Log(LogSeverity.Error, message);
+        }
+        finally
+        {
+            RestoreTabSize();
+        }
     }
 
     /// <summary>
@@ -333,9 +342,15 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </summary>
     private void RestoreCurrentState()
     {
-        CurrentSegmentName = _saveSegmentName;
-        ControlItem = _saveControlItem;
-        TextItems = _saveTextItems;
+        if (_segmentGeneratorStates.Count > 0)
+        {
+            SegmentGeneratorState segmentGeneratorState = _segmentGeneratorStates.Pop();
+            ControlItem = segmentGeneratorState.ControlItem;
+            TextItems = segmentGeneratorState.TextItems;
+            _padLiteral = segmentGeneratorState.PadLiteral;
+        }
+
+        CurrentSegmentName = ControlItem.SegmentName;
         IndentProcessor.RestoreCurrentState();
         Locater.CurrentLocationName = CurrentSegmentName;
         Locater.LineNumber = 0;
@@ -346,10 +361,9 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </summary>
     private void RestoreTabSize()
     {
-        if (_saveTabSize is not 0)
+        if (ControlItem.TabSize is not 0)
         {
-            IndentProcessor.SetTabSize(_saveTabSize);
-            _saveTabSize = 0;
+            IndentProcessor.PopTabSize();
         }
     }
 
@@ -359,9 +373,8 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </summary>
     private void SaveCurrentState()
     {
-        _saveSegmentName = CurrentSegmentName;
-        _saveControlItem = ControlItem;
-        _saveTextItems = TextItems;
+        SegmentGeneratorState segmentGeneratorState = new(ControlItem, TextItems, _padLiteral);
+        _segmentGeneratorStates.Push(segmentGeneratorState);
         IndentProcessor.SaveCurrentState();
     }
 
@@ -435,5 +448,21 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// A record that is used to save the current state of the <see cref="SegmentGenerator"/> object.
+    /// </summary>
+    /// <param name="ControlItem">
+    /// The current ControlItem object owned by the <see cref="SegmentGenerator"/> object.
+    /// </param>
+    /// <param name="TextItems">
+    /// The current list of TextItem objects owned by the <see cref="SegmentGenerator"/> object.
+    /// </param>
+    /// <param name="PadLiteral">
+    /// The current value of the pad literal for the <see cref="SegmentGenerator"/> object.
+    /// </param>
+    private record SegmentGeneratorState(ControlItem ControlItem, IEnumerable<TextItem> TextItems, string PadLiteral)
+    {
     }
 }

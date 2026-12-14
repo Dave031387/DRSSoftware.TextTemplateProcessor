@@ -307,6 +307,14 @@ public class SegmentGeneratorTests : MoqUnitTestBase
                 .Setup(x => x.LoadTokenValues(tokenNameValuePairs))
                 .Verifiable(Times.Once);
         }
+
+        if (controlItem.TabSize is not 0)
+        {
+            GetMock<IIndentProcessor>()
+                .SetupGet(x => x.TabSize)
+                .Returns(DefaultTabSize)
+                .Verifiable(Times.AtLeastOnce);
+        }
     }
 
     private void SetupLocaterForSegment(string? segmentName, string? padSegment = null)

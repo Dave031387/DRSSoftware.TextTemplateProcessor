@@ -104,6 +104,20 @@ internal interface IIndentProcessor
     bool IsValidTabSizeValue(string stringValue, out int tabSize);
 
     /// <summary>
+    /// Pops the top value from the tab size stack and sets the current tab size to that value.
+    /// </summary>
+    void PopTabSize();
+
+    /// <summary>
+    /// Pushes the current tab size value onto the tab size stack and then sets the current tab size
+    /// to the given value.
+    /// </summary>
+    /// <param name="newTabSize">
+    /// The new value to be assigned to the current tab size.
+    /// </param>
+    void PushTabSize(int newTabSize);
+
+    /// <summary>
     /// Restores the current indent and tab size from the saved values.
     /// </summary>
     /// <remarks>

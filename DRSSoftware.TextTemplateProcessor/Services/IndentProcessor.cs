@@ -261,6 +261,46 @@ internal class IndentProcessor : DependencyCheckerBase, IIndentProcessor
     }
 
     /// <summary>
+    /// Pops the top value from the tab size stack and sets the current tab size to that value.
+    /// </summary>
+    public void PopTabSize()
+    {
+        int oldTabSize = TabSize;
+
+        if (_tabSizeStack.Count > 0)
+        {
+            TabSize = _tabSizeStack.Pop();
+
+            if (TabSize != oldTabSize)
+            {
+                string message = GetMessage(MsgTabSizeHasBeenReset, oldTabSize, TabSize);
+                Logger.Log(LogSeverity.Information, OperationType.Setup, message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Pushes the current tab size value onto the tab size stack and then sets the current tab size
+    /// to the given value.
+    /// </summary>
+    /// <param name="newTabSize">
+    /// The new value to be assigned to the current tab size.
+    /// </param>
+    public void PushTabSize(int newTabSize)
+    {
+        int oldTabSize = TabSize;
+
+        _tabSizeStack.Push(TabSize);
+
+        if (newTabSize != oldTabSize)
+        {
+            TabSize = newTabSize;
+            string message = GetMessage(MsgNewTabSizeValueSet, oldTabSize, newTabSize);
+            Logger.Log(LogSeverity.Information, OperationType.Setup, message);
+        }
+    }
+
+    /// <summary>
     /// Restores the current indent and tab size from the saved values.
     /// </summary>
     /// <remarks>
@@ -274,17 +314,7 @@ internal class IndentProcessor : DependencyCheckerBase, IIndentProcessor
             CurrentIndent = _currentIndentStack.Pop();
         }
 
-        if (_tabSizeStack.Count > 0)
-        {
-            int tabSize = _tabSizeStack.Pop();
-
-            if (TabSize != tabSize)
-            {
-                string message = GetMessage(MsgTabSizeHasBeenReset, TabSize, tabSize);
-                TabSize = tabSize;
-                Logger.Log(LogSeverity.Information, OperationType.Setup, message);
-            }
-        }
+        PopTabSize();
     }
 
     /// <summary>
@@ -293,7 +323,7 @@ internal class IndentProcessor : DependencyCheckerBase, IIndentProcessor
     public void SaveCurrentState()
     {
         _currentIndentStack.Push(CurrentIndent);
-        _tabSizeStack.Push(TabSize);
+        PushTabSize(TabSize);
     }
 
     /// <summary>
@@ -308,6 +338,11 @@ internal class IndentProcessor : DependencyCheckerBase, IIndentProcessor
     /// </remarks>
     public void SetTabSize(int tabSize)
     {
+        if (tabSize == TabSize)
+        {
+            return;
+        }
+
         Logger.PushOperationType(OperationType.Setup);
 
         if (tabSize < MinTabSize)

@@ -116,7 +116,7 @@ internal static class GlobalConstants
     /// <summary>
     /// A string value that is inserted into some log messages to denote an invalid name has been detected.
     /// </summary>
-    public const string InvalidName = "***INVALID***";
+    public const string InvalidName = "*InvalidName*";
 
     /// <summary>
     /// Used in a token to indicate that the first character of the token value should be converted

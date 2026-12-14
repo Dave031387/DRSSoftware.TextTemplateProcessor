@@ -10,7 +10,7 @@ internal static class MessageService
     internal const string MsgAttemptingToReadFile = "Attempting to read text template file: {0}";
     internal const string MsgAttemptToAddDuplicateSegmentName = "Segment name {0} appears more than once in the template file. Only the first occurrence will be used.";
     internal const string MsgAttemptToAddTextItemForNonExistingSegment = "An attempt was made to add a text item for segment {0}. That segment doesn't exist in the control dictionary.";
-    internal const string MsgAttemptToGenerateSegmentBeforeItWasLoaded = "An attempt was made to generate segment {0} before the template was loaded.";
+    internal const string MsgAttemptToGenerateSegmentBeforeItWasLoaded = "An attempt was made to generate segment {0} before the template file was loaded.";
     internal const string MsgAttemptToResetNonExistingSegment = "An attempt was made to reset segment {0} which doesn't exist.";
     internal const string MsgAttemptToRetrieveControlItemForInvalidSegmentName = "The segment name used to retrieve the control item must not be null, empty, or whitespace.";
     internal const string MsgAttemptToRetrieveControlItemForNonExistingSegment = "An attempt was made to retrieve the control item for segment {0}, but that segment doesn't exist.";
@@ -31,6 +31,7 @@ internal static class MessageService
     internal const string MsgErrorWhenCreatingOutputDirectory = "An unexpected error occurred when creating the output directory. {0}";
     internal const string MsgErrorWhenLocatingSolutionDirectory = "An unexpected error occurred while trying to locate the solution directory. {0}";
     internal const string MsgErrorWhileConstructingFilePath = "An error occurred when trying to construct the output file path. {0}";
+    internal const string MsgExceptionThrownWhenGeneratingSegment = "An unexpected exception was thrown while generating{1} segment {0}. Reason: {2}";
     internal const string MsgFileHeaderHasNoOptions = "The file header has no options specified and will therefore be ignored.";
     internal const string MsgFileHeaderMustComeFirst = "The file header must appear before the first segment header and any segment text lines. It will be ignored.";
     internal const string MsgFileNotFound = "The specified file was not found. Full file path: {0}";
