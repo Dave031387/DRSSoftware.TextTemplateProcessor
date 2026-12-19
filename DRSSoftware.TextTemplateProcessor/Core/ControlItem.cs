@@ -36,8 +36,8 @@ internal record ControlItem(string SegmentName, int TabSize, int FirstTimeIndent
     } = true;
 
     /// <summary>
-    /// Gets or sets a value indicating whether or not the pad segment should be inserted the next
-    /// time the associated segment is processed.
+    /// Gets a value indicating whether or not the pad segment should be inserted the next time the
+    /// associated segment is processed.
     /// </summary>
     /// <remarks>
     /// Returns <see langword="true"/> only when a valid pad segment has been specified and the

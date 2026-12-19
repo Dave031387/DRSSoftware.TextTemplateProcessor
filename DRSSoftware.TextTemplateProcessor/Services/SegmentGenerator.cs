@@ -95,6 +95,15 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the current segment has been successfully generated.
+    /// </summary>
+    private bool IsSegmentGenerated
+    {
+        get;
+        set;
+    }
+
+    /// <summary>
     /// Gets a reference to the locater service.
     /// </summary>
     private ILocater Locater
@@ -220,31 +229,25 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
     /// </param>
     private void Generate(string segmentName, bool isPadSegment, Dictionary<string, string>? tokenNameValuePairs = null)
     {
-        bool segmentGenerated = false;
-        string message;
-
         _padLiteral = isPadSegment ? PadLiteral : string.Empty;
         CurrentSegmentName = segmentName ?? string.Empty;
         Locater.CurrentLocationName = CurrentSegmentName;
         Locater.LineNumber = 0;
+        IsSegmentGenerated = false;
 
         if (SegmentCanBeGenerated(segmentName))
         {
-            message = GetMessage(MsgGeneratingSegment, CurrentSegmentName, _padLiteral);
+            string message = GetMessage(MsgGeneratingSegment, CurrentSegmentName, _padLiteral);
             Logger.Log(LogSeverity.Information, message);
 
             if (TrySetupGenerator(tokenNameValuePairs))
             {
                 GenerateSegment();
-                message = GetMessage(MsgSegmentHasBeenGenerated, CurrentSegmentName, _padLiteral);
-                Logger.Log(LogSeverity.Information, message);
-                segmentGenerated = true;
             }
-        }
 
-        if (!segmentGenerated)
-        {
-            message = GetMessage(MsgSegmentGenerationTerminated, CurrentSegmentName, _padLiteral);
+            message = IsSegmentGenerated
+                ? GetMessage(MsgSegmentHasBeenGenerated, CurrentSegmentName, _padLiteral)
+                : GetMessage(MsgSegmentGenerationTerminated, CurrentSegmentName, _padLiteral);
             Logger.Log(LogSeverity.Information, message);
         }
     }
@@ -266,10 +269,13 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
             {
                 string message = GetMessage(MsgExceptionThrownWhenGeneratingSegment, CurrentSegmentName, PadLiteral, ex.Message);
                 Logger.Log(LogSeverity.Error, message);
+                message = GetMessage(MsgSegmentGenerationTerminated, CurrentSegmentName, PadLiteral);
+                Logger.Log(LogSeverity.Information, message);
             }
             finally
             {
                 RestoreCurrentState();
+                IsSegmentGenerated = false;
             }
         }
     }
@@ -285,6 +291,7 @@ internal class SegmentGenerator : DependencyCheckerBase, ISegmentGenerator
         {
             GeneratePadSegment();
             GenerateTextLines();
+            IsSegmentGenerated = true;
         }
         catch (Exception ex)
         {

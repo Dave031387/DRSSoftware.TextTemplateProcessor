@@ -982,6 +982,67 @@ public class IndentProcessorTests : MoqUnitTestBase
     }
 
     [Fact]
+    public void PopTabSize_ShouldReturnCurrentDefaultValueWhenStackIsEmpty()
+    {
+        // Arrange
+        IndentProcessor indentProcessor = GetIndentProcessor();
+
+        // Act
+        indentProcessor.PopTabSize();
+
+        // Assert
+        indentProcessor.TabSize
+            .Should()
+            .Be(DefaultTabSize);
+    }
+
+    [Fact]
+    public void PushAndPopTabSize_ShouldSaveAndThenReturnCorrectValues()
+    {
+        // Arrange
+        int tabSize1 = DefaultTabSize - 1;
+        int tabSize2 = DefaultTabSize + 1;
+        string message1 = GetMessage(MsgNewTabSizeValueSet, DefaultTabSize, tabSize1);
+        string message2 = GetMessage(MsgNewTabSizeValueSet, tabSize1, tabSize2);
+        string message3 = GetMessage(MsgTabSizeHasBeenReset, tabSize2, tabSize1);
+        string message4 = GetMessage(MsgTabSizeHasBeenReset, tabSize1, DefaultTabSize);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, OperationType.Setup, message1))
+            .Verifiable(Times.Once);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, OperationType.Setup, message2))
+            .Verifiable(Times.Once);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, OperationType.Setup, message3))
+            .Verifiable(Times.Once);
+        GetMock<ILogger>()
+            .Setup(x => x.Log(LogSeverity.Information, OperationType.Setup, message4))
+            .Verifiable(Times.Once);
+        IndentProcessor indentProcessor = GetIndentProcessor();
+
+        // Act
+        indentProcessor.PushTabSize(tabSize1);
+        indentProcessor.PushTabSize(tabSize2);
+        int actual1 = indentProcessor.TabSize;
+        indentProcessor.PopTabSize();
+        int actual2 = indentProcessor.TabSize;
+        indentProcessor.PopTabSize();
+        int actual3 = indentProcessor.TabSize;
+
+        // Assert
+        actual1
+            .Should()
+            .Be(tabSize2);
+        actual2
+            .Should()
+            .Be(tabSize1);
+        actual3
+            .Should()
+            .Be(DefaultTabSize);
+        VerifyMocks();
+    }
+
+    [Fact]
     public void RestoreCurrentState_ShouldDoNothingWhenNoStateIsSaved()
     {
         // Arrange
@@ -1063,6 +1124,21 @@ public class IndentProcessorTests : MoqUnitTestBase
             .Should()
             .Be(expectedCurrentIndent);
         VerifyMocks();
+    }
+
+    [Fact]
+    public void SetTabSize_ShouldDoNothingIfNewValueIsSameAsOldValue()
+    {
+        // Arrange
+        IndentProcessor indentProcessor = GetIndentProcessor();
+
+        // Act
+        indentProcessor.SetTabSize(DefaultTabSize);
+
+        // Assert
+        indentProcessor.TabSize
+            .Should()
+            .Be(DefaultTabSize);
     }
 
     [Theory]
